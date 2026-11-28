@@ -1,0 +1,2850 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>幕まツィッター</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f6f2e9; --surface:#fffdf7; --surface2:#efe9da; --ink:#201c15; --muted:#71695a;
+        --line:#e0d8c6; --accent:#2e6f79; --accent-ink:#ffffff;
+        --accent-soft:#dcebea; --verm:#b03a2e; --verm-soft:#f7e3df; --gold:#a87c22;
+        --heart:#d6336c; --rt:#1d9e75; --shadow:0 10px 34px rgba(46,38,20,.16);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#131519; --surface:#1b1e24; --surface2:#23262e; --ink:#ede7d8; --muted:#a29a89;
+          --line:#2e323b; --accent:#62b3bf; --accent-ink:#0d2226; --accent-soft:#1d3038;
+          --verm:#e4705f; --verm-soft:#3a2422; --gold:#d3a94e; --heart:#f06595; --rt:#3ecf9a;
+          --shadow:0 10px 34px rgba(0,0,0,.5);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{margin:0;background:var(--bg);color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;
+        -webkit-font-smoothing:antialiased}
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),textarea,a{min-height:2rem}
+      button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;scroll-margin-bottom:120px;scroll-margin-top:130px}
+      a{color:var(--accent);text-decoration:none}
+      .mincho{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif}
+
+      .layout{display:grid;grid-template-columns:230px minmax(0,600px) 336px;justify-content:center;max-width:1240px;margin:0 auto;min-height:100vh}
+
+      /* ---------- left nav ---------- */
+      .sidenav{position:sticky;top:0;height:100vh;padding:14px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;background:var(--bg)}
+      .brand{display:flex;align-items:center;gap:10px;padding:8px 10px 16px}
+      .brand-mark{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:21px;flex:none}
+      .brand-name{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:19px;line-height:1.15}
+      .brand-sub{font-size:11px;color:var(--muted)}
+      .navitem{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:999px;font-size:15px;text-align:left;width:100%;position:relative;min-height:44px}
+      .navitem:hover{background:var(--surface2)}
+      .navitem.active{font-weight:800}
+      .navitem.active .nav-ic{color:var(--accent)}
+      .nav-ic{width:22px;height:22px;flex:none;display:grid;place-items:center}
+      .nav-ic svg{width:22px;height:22px}
+      .nav-badge{position:absolute;left:26px;top:4px;background:var(--verm);color:#fff;font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:999px;display:grid;place-items:center;padding:0 4px}
+      .nav-compose{margin-top:14px;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:12px;font-weight:800;font-size:15px;min-height:48px}
+      .nav-compose:hover{filter:brightness(1.08)}
+      .me-card{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px}
+      .me-card:hover{background:var(--surface2)}
+      .live-note{font-size:11px;color:var(--muted);padding:0 12px 6px;display:flex;align-items:center;gap:6px}
+      .live-dot{width:8px;height:8px;border-radius:50%;background:#e03131;flex:none;animation:pulse 1.6s infinite}
+      @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,49,49,.45)}70%{box-shadow:0 0 0 7px rgba(224,49,49,0)}100%{box-shadow:0 0 0 0 rgba(224,49,49,0)}}
+
+      /* ---------- main column ---------- */
+      main{border-right:1px solid var(--line);background:var(--surface);min-width:0}
+      .topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+      .topbar-row{display:flex;align-items:center;gap:10px;padding:10px 16px 4px}
+      .topbar h1{font-family:"Shippori Mincho B1",serif;font-size:20px;margin:0;font-weight:800}
+      .topbar .sub{font-size:12px;color:var(--muted);padding:0 16px 8px}
+      .bell-btn{margin-left:auto;position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+      .bell-btn:hover{background:var(--surface2)}
+      .bell-btn svg{width:21px;height:21px}
+      .bell-badge{position:absolute;right:2px;top:2px;background:var(--verm);color:#fff;font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:999px;display:grid;place-items:center;padding:0 4px}
+      .tabs{display:flex}
+      .tab{flex:1;padding:12px 4px;font-size:14px;color:var(--muted);text-align:center;position:relative;min-height:44px}
+      .tab:hover{background:var(--surface2)}
+      .tab.active{color:var(--ink);font-weight:800}
+      .tab.active::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:56px;height:3px;border-radius:3px;background:var(--accent)}
+
+      /* compose */
+      .compose{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+      .compose textarea{flex:1;border:none;resize:none;background:transparent;color:var(--ink);font:inherit;font-size:16px;min-height:52px;outline:none;padding-top:8px}
+      .compose textarea::placeholder{color:var(--muted)}
+      .compose-foot{display:flex;align-items:center;gap:10px;padding:0 16px 12px 72px;border-bottom:1px solid var(--line)}
+      .charcount{font-size:12px;color:var(--muted);margin-left:auto}
+      .charcount.over{color:var(--verm);font-weight:700}
+      .post-btn{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:8px 20px;font-weight:800;min-height:38px}
+      .post-btn:disabled{opacity:.45;cursor:default}
+
+      .newpill{position:sticky;top:118px;z-index:25;margin:10px auto 0;width:fit-content;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:8px 18px;font-size:13px;font-weight:700;box-shadow:var(--shadow);display:none;min-height:38px}
+      .newpill.show{display:block}
+
+      /* tweets */
+      .tweet{display:flex;gap:12px;padding:14px 16px 8px;border-bottom:1px solid var(--line);cursor:pointer;animation:fadein .3s ease}
+      .tweet:hover{background:color-mix(in srgb,var(--surface2) 45%,transparent)}
+      .tweet.new-in{animation:slidein .45s ease}
+      @keyframes slidein{from{opacity:0;transform:translateY(-14px);background:var(--accent-soft)}to{opacity:1;transform:none}}
+      @keyframes fadein{from{opacity:0}to{opacity:1}}
+      .avatar{width:44px;height:44px;border-radius:50%;color:#fff;display:grid;place-items:center;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:19px;flex:none;cursor:pointer;user-select:none}
+      .avatar.sm{width:32px;height:32px;font-size:14px}
+      .avatar.lg{width:76px;height:76px;font-size:34px}
+      img.avatar{display:block;object-fit:cover;padding:0;background:var(--surface2)}
+      .tw-body{flex:1;min-width:0}
+      .tw-head{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+      .tw-name{font-weight:800;font-size:15px;cursor:pointer}
+      .tw-name:hover{text-decoration:underline}
+      .vbadge{width:15px;height:15px;flex:none;align-self:center}
+      .tw-handle,.tw-time{color:var(--muted);font-size:13px;white-space:nowrap}
+      .kind-chip{margin-left:auto;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;flex:none}
+      .tw-text{font-size:15px;line-height:1.6;margin:3px 0 2px;white-space:pre-wrap;word-break:break-word}
+      .tag{color:var(--accent);font-weight:600}
+      .quote-box{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0 4px;background:var(--surface)}
+      .quote-box .tw-text{font-size:14px}
+      .quote-box .avatar{width:22px;height:22px;font-size:11px}
+      .quote-head{display:flex;gap:6px;align-items:center}
+      .tw-actions{display:flex;justify-content:space-between;max-width:420px;margin-top:2px}
+      .act{display:flex;align-items:center;gap:3px;color:var(--muted);font-size:12.5px;border-radius:999px;padding:6px 8px;min-height:36px;min-width:44px}
+      .act svg{width:17px;height:17px}
+      .act:hover{color:var(--accent)}
+      .act.like:hover{color:var(--heart)}
+      .act.liked{color:var(--heart)}
+      .act.liked svg{fill:var(--heart)}
+      .act.rted{color:var(--rt)}
+      .act.rted svg{stroke:var(--rt)}
+      @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+      .act.pop svg{animation:pop .35s ease}
+      .thread{display:none;margin:6px 0 8px 10px;padding-left:14px;border-left:2px solid var(--line)}
+      .thread.open{display:block}
+      .reply{display:flex;gap:9px;padding:8px 0}
+      .reply .tw-text{font-size:14px}
+      .thread-label{font-size:12px;color:var(--accent);font-weight:700;padding:2px 0 6px}
+
+      /* ---------- right sidebar ---------- */
+      aside{padding:14px 18px;position:sticky;top:0;height:100vh;overflow-y:auto}
+      .searchbox{display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:999px;padding:9px 14px;margin-bottom:16px;border:1px solid transparent}
+      .searchbox:focus-within{border-color:var(--accent);background:var(--surface)}
+      .searchbox input{border:none;background:transparent;outline:none;font:inherit;font-size:14px;flex:1;color:var(--ink);min-height:24px}
+      .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+      .card h2{font-size:16px;margin:0 0 6px;font-family:"Shippori Mincho B1",serif}
+      .trend-row{display:block;width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line);min-height:44px}
+      .trend-row:last-child{border-bottom:none}
+      .trend-cat{font-size:11.5px;color:var(--muted)}
+      .trend-tag{font-weight:800;font-size:14.5px}
+      .trend-count{font-size:12px;color:var(--muted)}
+      .follow-row{display:flex;gap:10px;align-items:center;padding:9px 0}
+      .follow-row .who{flex:1;min-width:0}
+      .follow-row .who .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .follow-row .who .hd{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .follow-btn{border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;min-height:36px;flex:none}
+      .follow-btn.off{background:var(--ink);color:var(--bg)}
+      .follow-btn.on{background:transparent;color:var(--ink);border:1px solid var(--line)}
+      .watchers{font-size:12.5px;color:var(--muted)}
+      .watchers b{color:var(--ink)}
+
+      /* people / notifs views */
+      .view-head{padding:16px;font-family:"Shippori Mincho B1",serif;font-size:19px;font-weight:800;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+      .person{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);align-items:flex-start}
+      .person .bio{font-size:13.5px;line-height:1.55;margin-top:3px}
+      .faction{font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 8px}
+      .notif{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55;align-items:flex-start}
+      .notif.unread{background:var(--accent-soft)}
+      .notif .n-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff}
+      .notif .n-ic svg{width:16px;height:16px}
+      .empty{padding:44px 24px;text-align:center;color:var(--muted);font-size:14px;line-height:1.8}
+
+      /* modal */
+      .modal-bg{position:fixed;inset:0;background:rgba(10,10,8,.55);z-index:60;display:none;place-items:center;padding:16px}
+      .modal-bg.open{display:grid}
+      .modal{background:var(--surface);border-radius:20px;max-width:520px;width:100%;max-height:86vh;overflow-y:auto;padding:22px}
+      .modal .p-head{display:flex;gap:14px;align-items:center}
+      .modal .stats{display:flex;gap:18px;margin:14px 0;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+      .modal .stats b{color:var(--ink);font-size:15px}
+      .modal .bio{font-size:14.5px;line-height:1.7;margin-top:8px}
+      .modal .mini-tweet{border-top:1px solid var(--line);padding:10px 0}
+      .modal .mini-tweet .tw-text{font-size:14px}
+      .close-x{float:right;width:38px;height:38px;border-radius:50%;font-size:17px}
+      .close-x:hover{background:var(--surface2)}
+
+      /* toast */
+      .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);border-radius:12px;padding:11px 18px;font-size:13.5px;z-index:80;opacity:0;pointer-events:none;transition:.3s;max-width:min(92vw,480px);box-shadow:var(--shadow);display:flex;gap:9px;align-items:center}
+      .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+      /* tsukkomi / player status */
+      .kind-chip.flag-yabai{color:#fff;background:var(--verm);border:1px solid var(--verm)}
+      .kind-chip.flag-anach{color:var(--gold);border:1px solid var(--gold)}
+      .tsukkomi-btn{margin-top:6px;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:8px 18px;font-weight:800;font-size:13.5px;min-height:40px}
+      .tsukkomi-btn:hover{filter:brightness(1.08)}
+      .tsukkomi-btn.done{background:var(--surface2);color:var(--muted)}
+      .comment-panel{display:none;margin-top:8px;background:var(--surface2);border-radius:14px;padding:10px 12px;cursor:default}
+      .comment-panel.open{display:block}
+      .comment-panel .cp-title{font-size:12.5px;font-weight:700;margin-bottom:2px}
+      .opt-btn{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;min-height:44px;line-height:1.45}
+      .opt-btn:hover{border-color:var(--accent)}
+      .opt-meta{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+      .opt-meta .b{color:var(--accent);font-weight:700}
+      .opt-meta .r{color:var(--verm);font-weight:700}
+      .status-strip{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font-size:12.5px;background:var(--surface2)}
+      .flame-meter{display:inline-block;width:92px;height:8px;background:var(--line);border-radius:99px;overflow:hidden;vertical-align:middle;margin:0 4px}
+      .flame-meter span{display:block;height:100%;background:var(--verm);width:0%;transition:width .6s ease}
+      .state-label{font-weight:800;color:var(--accent)}
+      .state-label.hot{color:var(--verm)}
+      .p-like{color:var(--heart);font-size:12.5px;font-weight:700;white-space:nowrap}
+      .freeze-bg{position:fixed;inset:0;background:rgba(12,8,6,.72);z-index:90;display:none;place-items:center;padding:16px}
+      .freeze-bg.open{display:grid}
+      .freeze-card{background:var(--surface);border-radius:20px;max-width:440px;width:100%;padding:28px 24px;text-align:center;box-shadow:var(--shadow)}
+      .freeze-count{font-size:44px;font-weight:800;font-family:"Shippori Mincho B1",serif;margin:8px 0 0}
+      .freeze-btn{display:block;width:100%;border-radius:999px;padding:11px;font-weight:800;font-size:14.5px;min-height:46px;margin-top:8px}
+      .freeze-btn.wait{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+      .freeze-btn.pay{background:var(--gold);color:#fff}
+      .freeze-btn.pay:disabled{opacity:.45;cursor:default}
+      .frozen-pill{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--verm);color:#fff;border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:700;z-index:85;box-shadow:var(--shadow);min-height:44px;white-space:nowrap;max-width:94vw}
+
+      /* koban shop */
+      .shop-link-btn{background:var(--gold);color:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;min-height:32px;white-space:nowrap}
+      .shop-link-btn:hover{filter:brightness(1.08)}
+      #shopBg{z-index:100}
+      .shop-bal{font-size:13.5px;color:var(--muted);margin:4px 0 14px}
+      .shop-bal b{color:var(--ink);font-size:16px}
+      .pack{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center;background:var(--surface)}
+      .pack-main{flex:1;min-width:0}
+      .pack-amount{font-weight:800;font-size:17px}
+      .pack-amount span{font-size:12.5px;color:var(--gold);font-weight:800;margin-left:6px}
+      .pack-price{font-size:13px;color:var(--muted);margin-top:2px}
+      .pack-buy{display:inline-flex;align-items:center;justify-content:center;background:var(--gold);color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;font-size:13.5px;min-height:40px;white-space:nowrap;flex:none}
+      .pack-buy:hover{filter:brightness(1.08);text-decoration:none}
+      .redeem-box{background:var(--surface2);border-radius:14px;padding:14px 16px;margin-top:16px}
+      .redeem-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+      .redeem-row input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;letter-spacing:.04em;text-transform:uppercase;background:var(--surface);color:var(--ink);min-height:44px}
+      .redeem-btn{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:9px 18px;font-weight:800;min-height:44px;white-space:nowrap}
+      .redeem-btn:hover{filter:brightness(1.08)}
+      .redeem-msg{font-size:13.5px;line-height:1.6;margin:10px 0 0;min-height:1.6em}
+      .redeem-msg.ok{color:var(--rt);font-weight:700}
+      .redeem-msg.err{color:var(--verm);font-weight:700}
+      .freeze-shop-hint{margin-top:14px;background:var(--verm-soft);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.6;text-align:left}
+      .freeze-shop-btn{display:block;width:100%;margin-top:8px;background:var(--gold);color:#fff;border-radius:999px;padding:10px;font-weight:800;font-size:14px;min-height:44px}
+
+      .bottomnav{display:none}
+      .mobilenav{display:none}
+      .fab{display:none}
+
+      @media (max-width:1060px){
+        .layout{grid-template-columns:210px minmax(0,600px)}
+        aside{display:none}
+      }
+      @media (max-width:700px){
+        .layout{grid-template-columns:minmax(0,1fr)}
+        .sidenav{display:none}
+        main{border-right:none}
+        .bottomnav{display:none}
+        .mobilenav{display:flex;gap:4px;padding:2px 10px 8px}
+        .mobilenav button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--muted);padding:7px 2px;border-radius:999px;min-height:40px;position:relative}
+        .mobilenav button svg{width:18px;height:18px}
+        .mobilenav button.active{color:var(--accent);font-weight:800;background:var(--accent-soft)}
+        .mobilenav .nav-badge{left:auto;right:6px;top:0}
+        main{padding-bottom:20px}
+        .bottomnav button.active{color:var(--accent);font-weight:800}
+        .bottomnav svg{width:22px;height:22px}
+        .bottomnav .nav-badge{left:auto;right:calc(50% - 20px);top:2px}
+        .compose-foot{padding-left:16px}
+        .compose-foot>span:first-child{display:none}
+        .post-btn{white-space:nowrap}
+        .charcount{white-space:nowrap}
+        .fab{display:grid;place-items:center;position:fixed;right:16px;bottom:20px;width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-ink);z-index:50;box-shadow:var(--shadow)}
+        .fab svg{width:24px;height:24px}
+        body{padding-bottom:24px}
+        .newpill{top:176px}
+        .kind-chip{font-size:10.5px;padding:2px 7px}
+      }
+      /* ---------- SNS (shared mode) ---------- */
+      .sns-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--accent-soft);font-size:13px;line-height:1.5}
+      .sns-bar[hidden]{display:none}
+      .sns-mode-tag{font-weight:800;font-size:11.5px;border-radius:999px;padding:3px 10px;background:var(--accent);color:var(--accent-ink);flex:none}
+      .sns-mode-tag.solo{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+      .sns-status{flex:1;min-width:180px}
+      .sns-bar button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;min-height:34px;flex:none}
+      .sns-bar button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+      .sns-bar button:hover{filter:brightness(1.05)}
+      .sns-subhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface2)}
+      .sns-subhead[hidden]{display:none}
+      .sns-subhead .sh-title{font-weight:800;font-size:16px;font-family:"Shippori Mincho B1",serif}
+      .sns-subhead .sh-sub{font-size:12px;color:var(--muted)}
+      .sns-back{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;min-height:34px;flex:none}
+      .sns-uava{font-family:inherit}
+      .sns-post-img{width:100%;border-radius:14px;border:1px solid var(--line);margin:8px 0 2px;display:block;max-height:360px;object-fit:cover;cursor:pointer;background:var(--surface2)}
+      .act.bmarked{color:var(--accent)}
+      .act.bmarked svg{fill:var(--accent)}
+      .sns-menu-btn{margin-left:auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:none;font-weight:800;letter-spacing:1px}
+      .sns-menu-btn:hover{background:var(--surface2);color:var(--ink)}
+      .mention{color:var(--accent);font-weight:600;cursor:pointer}
+      .mention:hover{text-decoration:underline}
+      .sns-tag{cursor:pointer}
+      .sns-tag:hover{text-decoration:underline}
+      .sns-more{display:block;margin:14px auto 22px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 26px;font-weight:800;font-size:14px;min-height:44px}
+      .sns-more:hover{border-color:var(--accent);color:var(--accent)}
+      .sns-more:disabled{opacity:.5}
+      .sns-pin-label{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:2px}
+      .sns-reply-form{display:flex;gap:8px;margin-top:10px}
+      .sns-reply-form textarea{flex:1;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font:inherit;font-size:14px;resize:none;background:var(--surface);color:var(--ink);min-height:40px}
+      .sns-reply-form button{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:8px 16px;font-weight:800;flex:none;min-height:40px}
+      .sns-photo-row{display:none;align-items:center;gap:10px;padding:0 16px 12px 72px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+      .sns-photo-row.show{display:flex}
+      .sns-photo-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
+      .sns-photo-btn svg{width:16px;height:16px}
+      .sns-photo-name{font-size:12.5px;color:var(--muted)}
+      .sns-photo-thumb{width:44px;height:44px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+      .sns-photo-clear{color:var(--verm);font-size:13px;font-weight:700;min-height:32px}
+      @media (max-width:700px){ .sns-photo-row{padding-left:16px} }
+      .sns-field{margin-bottom:14px}
+      .sns-field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+      .sns-field input[type="email"],.sns-field input[type="password"],.sns-field input[type="text"],.sns-field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;background:var(--surface);color:var(--ink);min-height:46px}
+      .sns-field textarea{min-height:70px;resize:vertical}
+      .sns-form-msg{font-size:13.5px;line-height:1.6;min-height:1.6em;margin:8px 0 0}
+      .sns-form-msg.ok{color:var(--rt);font-weight:700}
+      .sns-form-msg.err{color:var(--verm);font-weight:700}
+      .sns-btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+      .sns-btn-main{flex:1;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:11px;font-weight:800;font-size:14.5px;min-height:46px}
+      .sns-btn-sub{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:11px;font-weight:800;font-size:14.5px;min-height:46px}
+      .sns-ava-grid{display:flex;flex-wrap:wrap;gap:8px}
+      .sns-ava-grid button{width:48px;height:48px;font-size:24px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;place-items:center}
+      .sns-ava-grid button.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent) inset}
+      .sns-act-btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:14.5px;font-weight:700;min-height:48px}
+      .sns-act-btn:hover{border-color:var(--accent)}
+      .sns-act-btn.danger{color:var(--verm)}
+      .sns-full-img{width:100%;border-radius:14px;display:block;margin-bottom:14px}
+      .sns-prof-head{padding:18px 16px 6px;border-bottom:1px solid var(--line)}
+      .sns-prof-actions{margin:10px 0 4px}
+      .sns-section-label{padding:12px 16px 4px;font-size:12.5px;font-weight:800;color:var(--muted)}
+      .follow-btn.sns-off{background:var(--ink);color:var(--bg)}
+      .follow-btn.sns-on{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
+      @media (prefers-reduced-motion: reduce){
+        .tweet.new-in,.tweet{animation:none}
+        .live-dot{animation:none}
+        html{scroll-behavior:auto}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <!-- ======= left nav (desktop) ======= -->
+      <nav class="sidenav" aria-label="メインメニュー">
+        <div class="brand">
+          <div class="brand-mark">幕</div>
+          <div>
+            <div class="brand-name">幕ま<br />ツィッター</div>
+          </div>
+        </div>
+        <div class="live-note"><span class="live-dot"></span>幕末ライブ中 ― みんな投稿しています</div>
+        <button class="navitem active" data-view="home"><span class="nav-ic" data-ic="home"></span>ホーム</button>
+        <button class="navitem" data-view="people"><span class="nav-ic" data-ic="users"></span>人物一覧</button>
+        <button class="navitem" data-view="notifs"><span class="nav-ic" data-ic="bell"></span>通知<span class="nav-badge" data-badge style="display:none">0</span></button>
+        <button class="navitem" data-view="trends"><span class="nav-ic" data-ic="trend"></span>トレンド</button>
+        <button class="navitem" data-sview="bookmarks"><span class="nav-ic" data-ic="bookmark"></span>ブックマーク</button>
+        <button class="nav-compose" id="navCompose">つぶやく</button>
+        <div class="me-card" id="meCard">
+          <div class="avatar sm" id="meCardAvatar" style="background:var(--gold)">旅</div>
+          <div>
+            <div style="font-weight:800;font-size:14px" id="meCardName">あなた（幕末の旅人）</div>
+            <div style="color:var(--muted);font-size:12.5px" id="meCardHandle">@bakumatsu_tabibito</div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- ======= main ======= -->
+      <main>
+        <div class="topbar">
+          <div class="topbar-row">
+            <h1>幕まツィッター</h1>
+            <span class="live-dot" title="ライブ中"></span>
+            <button class="bell-btn" id="topBell" aria-label="通知"><span data-ic="bell"></span><span class="bell-badge" data-badge style="display:none">0</span></button>
+          </div>
+          <div class="sub">幕末の人たちが、いまこの瞬間もつぶやいています</div>
+          <div class="mobilenav">
+            <button data-view="home" class="active"><span data-ic="home"></span>ホーム</button>
+            <button data-view="people"><span data-ic="users"></span>人物</button>
+            <button data-view="notifs"><span data-ic="bell"></span>通知<span class="nav-badge" data-badge style="display:none">0</span></button>
+            <button data-view="trends"><span data-ic="trend"></span>トレンド</button>
+            <button data-sview="bookmarks"><span data-ic="bookmark"></span>保存</button>
+          </div>
+          <div class="tabs" role="tablist" id="kindTabs">
+            <button class="tab active" data-feed="recommend">おすすめ</button>
+            <button class="tab" data-feed="following">フォロー中</button>
+          </div>
+        </div>
+
+        <section id="view-home">
+          <div class="sns-bar" id="sns-bar" hidden></div>
+          <div class="status-strip">
+            <span>あなたのフォロワー <b id="myFollowers">12</b>人</span>
+            <span>小判 <b id="myKoban">50</b>枚</span>
+            <button class="shop-link-btn" id="openShopBtn" type="button">小判ショップ</button>
+            <span style="margin-left:auto" id="myBuzz">コメントのいいね 0</span>
+          </div>
+          <div class="compose">
+            <div class="avatar" style="background:var(--gold)">旅</div>
+            <textarea id="composeText" placeholder="いま幕末で何が起きてる？" maxlength="200" rows="2"></textarea>
+          </div>
+          <div class="compose-foot">
+            <span style="font-size:12px;color:var(--muted)">投稿すると、誰かが返信してくるかもしれません</span>
+            <span class="charcount" id="charCount">0 / 140</span>
+            <button class="post-btn" id="postBtn" disabled>つぶやく</button>
+          </div>
+          <div class="sns-subhead" id="sns-subhead" hidden></div>
+          <button class="newpill" id="newPill">新しいつぶやきがあります ↑</button>
+          <div id="feed"></div>
+          <div class="empty" id="feedEmpty" style="display:none">条件に合うつぶやきがまだありません。<br />少し待つと、誰かが投稿します。</div>
+        </section>
+
+        <section id="view-people" style="display:none">
+          <div class="view-head">人物一覧<span style="font-size:12px;color:var(--muted);font-family:inherit;font-weight:400">全29人 ― タップでプロフィール</span></div>
+          <div id="peopleList"></div>
+        </section>
+
+        <section id="view-notifs" style="display:none">
+          <div class="view-head">通知</div>
+          <div id="notifList"></div>
+          <div class="empty" id="notifEmpty">まだ通知はありません。<br />つぶやいたり、少し待ったりすると届きます。</div>
+        </section>
+
+        <section id="view-trends" style="display:none">
+          <div class="view-head">いま幕末で起きていること</div>
+          <div id="trendListMobile" style="padding:6px 16px"></div>
+          <div class="view-head" style="border-top:1px solid var(--line)">おすすめの人物</div>
+          <div id="followListMobile" style="padding:0 16px 16px"></div>
+        </section>
+
+        <section id="view-profile" style="display:none">
+          <div class="view-head"><button class="sns-back" id="snsProfileBack" type="button">← 戻る</button><span>プロフィール</span></div>
+          <div id="snsProfileBody"></div>
+          <div id="snsProfilePosts"></div>
+        </section>
+      </main>
+
+      <!-- ======= right sidebar ======= -->
+      <aside>
+        <div class="searchbox"><span data-ic="search" style="display:grid;place-items:center"></span><input id="searchInput" type="search" placeholder="つぶやき・人物を検索" aria-label="検索" /></div>
+        <div class="card">
+          <h2>幕末のトレンド</h2>
+          <div id="trendList"></div>
+          <div class="watchers" style="margin-top:10px"><span class="live-dot" style="display:inline-block"></span> いま見ている人 <b id="watcherCount">1,862</b>人</div>
+        </div>
+        <div class="card">
+          <h2>おすすめの人物</h2>
+          <div id="followList"></div>
+        </div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.7;padding:0 4px">
+          幕末の人物たちが、史実のエピソードや諸説をもとにしたつぶやきを投稿しています。創作ネタとしてお楽しみください。
+        </p>
+      </aside>
+    </div>
+
+    <!-- mobile bottom nav -->
+    <nav class="bottomnav" aria-label="メインメニュー">
+      <button data-view="home" class="active"><span data-ic="home"></span>ホーム</button>
+      <button data-view="people"><span data-ic="users"></span>人物</button>
+      <button data-view="notifs"><span data-ic="bell"></span>通知<span class="nav-badge" data-badge style="display:none">0</span></button>
+      <button data-view="trends"><span data-ic="trend"></span>トレンド</button>
+    </nav>
+    <button class="fab" id="fab" aria-label="つぶやく"><span data-ic="feather"></span></button>
+
+    <!-- profile modal -->
+    <div class="modal-bg" id="modalBg">
+      <div class="modal" role="dialog" aria-modal="true">
+        <button class="close-x" id="modalClose" aria-label="閉じる">✕</button>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- freeze overlay -->
+    <div class="freeze-bg" id="freezeBg">
+      <div class="freeze-card">
+        <div class="mincho" style="font-size:22px;font-weight:800">アカウントが一時凍結されました</div>
+        <p style="line-height:1.7;font-size:14px">しばらく投稿とコメントができません。フォロワーは増えましたが、少し落ち着きましょう。解除方法は2つから選べます。</p>
+        <div class="freeze-count" id="freezeCount">20</div>
+        <p style="color:var(--muted);font-size:13px;margin:0 0 6px">秒待てば、無料で解除されます</p>
+        <button class="freeze-btn wait" id="freezeWaitBtn">このまま待つ（無料）</button>
+        <button class="freeze-btn pay" id="freezePayBtn">小判100枚で今すぐ解除</button>
+        <p style="color:var(--muted);font-size:13px;margin:10px 0 0">小判の残高：<b id="kobanBal" style="color:var(--ink)">50</b>枚（コメントがバズると小判も増えます）</p>
+        <div class="freeze-shop-hint" id="freezeShopHint" style="display:none">
+          小判が足りません。小判ショップで小判パックを購入すると、引き換えコードで小判を受け取れます。
+          <button class="freeze-shop-btn" id="freezeShopBtn" type="button">小判ショップで小判を増やす</button>
+        </div>
+      </div>
+    </div>
+    <button class="frozen-pill" id="frozenPill" style="display:none">凍結中… あと<span id="frozenSecs">20</span>秒で解除（タップで解除画面）</button>
+
+    <!-- koban shop modal -->
+    <div class="modal-bg" id="shopBg">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+        <button class="close-x" id="shopClose" aria-label="閉じる">✕</button>
+        <h2 class="mincho" id="shopTitle" style="margin:0;font-size:21px">小判ショップ</h2>
+        <p class="shop-bal">現在の小判残高：<b id="shopBal">50</b>枚</p>
+        <p style="font-size:13.5px;line-height:1.7;color:var(--muted);margin:0 0 14px">小判パックはGumroadで販売しています。購入後に届く引き換えコードを、下の欄に入力すると小判が付与されます。</p>
+        <div class="pack">
+          <div class="pack-main"><div class="pack-amount">小判 350枚<span>お試し</span></div><div class="pack-price">300円</div></div>
+          <a class="pack-buy" href="https://shangsheng7.gumroad.com/l/survny" data-shop-pack="300" target="_blank" rel="noopener">購入する</a>
+        </div>
+        <div class="pack">
+          <div class="pack-main"><div class="pack-amount">小判 650枚<span>お得</span></div><div class="pack-price">500円</div></div>
+          <a class="pack-buy" href="https://shangsheng7.gumroad.com/l/yaivvv" data-shop-pack="500" target="_blank" rel="noopener">購入する</a>
+        </div>
+        <div class="pack">
+          <div class="pack-main"><div class="pack-amount">小判 1,500枚<span>一番お得</span></div><div class="pack-price">980円</div></div>
+          <a class="pack-buy" href="https://shangsheng7.gumroad.com/l/lwpaix" data-shop-pack="980" target="_blank" rel="noopener">購入する</a>
+        </div>
+        <div class="redeem-box">
+          <div style="font-weight:800;font-size:14.5px">コードを入力する</div>
+          <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:4px 0 0">購入後に届いた引き換えコードを入力してください。各コードは1回だけ使えます。</p>
+          <div class="redeem-row">
+            <input id="redeemInput" type="text" placeholder="引き換えコードを入力" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="引き換えコード" />
+            <button class="redeem-btn" id="redeemBtn" type="button">引き換える</button>
+          </div>
+          <p class="redeem-msg" id="redeemMsg" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= SNS modals ======= -->
+    <div class="modal-bg" id="snsAuthBg">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="snsAuthTitle">
+        <button class="close-x" data-sns-close aria-label="閉じる">✕</button>
+        <h2 class="mincho" id="snsAuthTitle" style="margin:0 0 6px;font-size:21px">ログイン / 新規登録</h2>
+        <p style="font-size:13.5px;line-height:1.7;color:var(--muted);margin:0 0 16px">ログインすると、みんなの投稿が流れる共有タイムラインでつぶやいたり、写真を投稿したりできます。</p>
+        <div class="sns-field"><label for="sns-email">メールアドレス</label><input id="sns-email" type="email" autocomplete="email" placeholder="you@example.com" /></div>
+        <div class="sns-field"><label for="sns-password">パスワード（6文字以上）</label><input id="sns-password" type="password" autocomplete="current-password" placeholder="パスワード" /></div>
+        <div class="sns-btn-row">
+          <button class="sns-btn-main" id="sns-login" type="button">ログイン</button>
+          <button class="sns-btn-sub" id="sns-signup" type="button">新規登録</button>
+        </div>
+        <p class="sns-form-msg" id="sns-auth-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="modal-bg" id="snsProfBg">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="snsProfTitle">
+        <button class="close-x" data-sns-close aria-label="閉じる">✕</button>
+        <h2 class="mincho" id="snsProfTitle" style="margin:0 0 6px;font-size:21px">プロフィール設定</h2>
+        <p style="font-size:13.5px;line-height:1.7;color:var(--muted);margin:0 0 16px">共有タイムラインで使う名前とアイコンです。設定すると投稿できるようになります。</p>
+        <div class="sns-field"><label for="sns-dname">表示名（1〜30文字）</label><input id="sns-dname" type="text" maxlength="30" placeholder="表示名" /></div>
+        <div class="sns-field"><label>アイコン</label><div class="sns-ava-grid" id="sns-ava-grid"></div></div>
+        <div class="sns-btn-row"><button class="sns-btn-main" id="sns-prof-save" type="button">保存する</button></div>
+        <p class="sns-form-msg" id="sns-prof-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="modal-bg" id="snsActBg">
+      <div class="modal" role="dialog" aria-modal="true">
+        <button class="close-x" data-sns-close aria-label="閉じる">✕</button>
+        <h2 class="mincho" style="margin:0 0 10px;font-size:19px">投稿の操作</h2>
+        <button class="sns-act-btn" id="sns-act-pin" type="button" hidden>プロフィールに固定する</button>
+        <button class="sns-act-btn" id="sns-act-report" type="button">この投稿を通報する</button>
+        <button class="sns-act-btn danger" id="sns-act-delete" type="button" hidden>この投稿を削除する</button>
+        <button class="sns-act-btn" data-sns-close type="button">閉じる</button>
+      </div>
+    </div>
+
+    <div class="modal-bg" id="snsReportBg">
+      <div class="modal" role="dialog" aria-modal="true">
+        <button class="close-x" data-sns-close aria-label="閉じる">✕</button>
+        <h2 class="mincho" style="margin:0 0 6px;font-size:19px">投稿を通報</h2>
+        <p style="font-size:13.5px;line-height:1.7;color:var(--muted);margin:0 0 12px">理由を選ぶと、そのまま通報が送信されます。通報内容は運営だけが確認します。</p>
+        <div class="sns-field"><label for="sns-report-detail">詳細（任意）</label><textarea id="sns-report-detail" maxlength="500" placeholder="気になる点があれば書いてください"></textarea></div>
+        <div id="sns-report-reasons">
+          <button class="sns-act-btn" type="button" data-reason="spam">スパム・宣伝</button>
+          <button class="sns-act-btn" type="button" data-reason="inappropriate">不適切な内容</button>
+          <button class="sns-act-btn" type="button" data-reason="image">写真の問題</button>
+          <button class="sns-act-btn" type="button" data-reason="other">その他</button>
+        </div>
+        <p class="sns-form-msg" id="sns-report-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="modal-bg" id="snsFullBg">
+      <div class="modal" role="dialog" aria-modal="true">
+        <button class="close-x" data-sns-close aria-label="閉じる">✕</button>
+        <img class="sns-full-img" id="sns-full-img" alt="投稿写真（原寸）" />
+        <button class="sns-btn-sub" data-sns-close type="button" style="width:100%">閉じる</button>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script>
+      var SNS_ENABLED = true;
+      var SUPABASE_URL = "https://ihtjeqcummxjijiraxbi.supabase.co";
+      var SUPABASE_KEY = "sb_publishable__iEogxE2MT8IdLYg0VhHOA_f5D94TNF";
+      var APP_PUBLIC_URL = "https://kings-hauling.github.io/bakumatsutter/";
+      var APP_ID = 'bakumatsu';
+      var sb = null;
+      try { sb = (SNS_ENABLED && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null; } catch (e) { sb = null; }
+    </script>
+    <script>
+    /* ================= icons ================= */
+    var ICONS = {
+      home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>',
+      users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M18.5 15.4c1.7.7 2.7 2.2 3 4.6"/></svg>',
+      bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>',
+      trend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.5 9 11l4 4 7.5-8"/><path d="M15 7h5.5v5.5"/></svg>',
+      feather:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-6 0-13 5-14.5 14L4 21l3-1.5C15 18 20 10 20 4Z"/><path d="M16 8 6.5 17.5"/></svg>',
+      search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>',
+      bookmark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.2L6 21Z"/></svg>',
+      camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+      heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.7C6 16.6 3 13.2 3 9.6 3 7 5 5 7.5 5c1.7 0 3.4 1 4.5 2.6C13.1 6 14.8 5 16.5 5 19 5 21 7 21 9.6c0 3.6-3 7-9 11.1Z"/></svg>',
+      reply:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>',
+      rt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 3.5 3.5L17 9"/><path d="M20.5 5.5H8a4 4 0 0 0-4 4V11"/><path d="m7 22-3.5-3.5L7 15"/><path d="M3.5 18.5H16a4 4 0 0 0 4-4V13"/></svg>',
+      eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+      check:'<svg class="vbadge" viewBox="0 0 24 24" fill="#2e6f79"><path d="M12 1.8 14.5 4l3.3-.3 1 3.1 3 1.4-1.2 3.1 1.2 3.1-3 1.4-1 3.1-3.3-.3L12 22.2 9.5 20l-3.3.3-1-3.1-3-1.4L3.4 12.7 2.2 9.6l3-1.4 1-3.1 3.3.3Z"/><path d="m8.6 12.2 2.3 2.3 4.5-4.7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    };
+    document.querySelectorAll('[data-ic]').forEach(function(el){ el.innerHTML = ICONS[el.getAttribute('data-ic')] || ''; });
+
+    /* ================= characters (29) ================= */
+    /* poi / pokunai は投稿ネタの作り分け用（内部分類のみ。画面には表示しない） */
+    var CHARS = {
+      ryoma:{name:'坂本龍馬',handle:'@ryoma_tosa',kanji:'龍',color:'#cf7d1f',faction:'土佐・海援隊',verified:true,followers:48200,
+        bio:'土佐の脱藩浪士。薩長同盟の仲立ち、海援隊隊長。身分や藩の枠に縛られない自由人。手紙は百数十通残した文通魔。',
+        poi:['薩摩と長州、やっと同じ卓についたぜよ。あとは日本の洗濯をするだけちや #薩長同盟なう #日本の洗濯',
+             '藩？ 身分？ そんなもんに縛られとったら船は出せん。海援隊、今日も行くぜよ #海援隊',
+             '世の人は我を何とも言わば言え、ちや。おれのやることはおれだけが知っとる',
+             '日本を今一度、せんたくいたし申候。姉上への手紙にも書いたけど、本気ぜよ'],
+        pokunai:['脱藩とか怖いのでやめました。藩の規則は絶対守ります。異論は認めません',
+             '薩摩と長州は犬猿の仲なんで、一生和解しなくていいと思います。仲介？ 知りません',
+             '手紙は面倒なので今年から全部既読スルーでいきます。返信は来世で']},
+      saigo:{name:'西郷隆盛',handle:'@saigo_don',kanji:'隆',color:'#8a5a33',faction:'薩摩',verified:true,followers:52100,
+        bio:'薩摩の巨星。座右の銘は「敬天愛人」。生前の写真は1枚も残っていない（撮らせなかった）ことで有名。',
+        poi:['敬天愛人。天を敬い、人を愛す。それだけで十分でごわす',
+             '江戸の町は焼かん。勝どんとの約束じゃ。戦はこれで終わりにする #無血開城',
+             '写真は撮らんでよか。顔で仕事をするわけじゃなか'],
+        pokunai:['今日の自撮り盛れた〜！ 上野に銅像立つ予定なのでみんな拡散よろしく☆',
+             'フォロワー数こそ正義。バズらない投稿は存在価値なしでごわす',
+             '肖像画のモデル、弟と従弟の合成らしいけど、ワイの本当の顔はもっとイケメンだから']},
+      takasugi:{name:'高杉晋作',handle:'@shinsaku_k',kanji:'晋',color:'#b44436',faction:'長州',verified:true,followers:39800,
+        bio:'奇兵隊を創設した長州の革命児。松下村塾四天王の一人。「おもしろきこともなき世をおもしろく」。27歳で早世。',
+        poi:['おもしろきこともなき世をおもしろく。つまらん世の中なら、こっちから面白くしてやる',
+             '奇兵隊、隊士募集。身分は問わん。志のある奴だけ来い #奇兵隊募集中',
+             '窮地？ 上等だ。意外な方角に活路が見えるのが窮地ってもんだ'],
+        pokunai:['今日も規則を守って定時退勤しました。無難が一番ですね',
+             '奇兵隊の結成は上司の許可が下りなかったので中止します。来年度の予算会議で再検討します',
+             '面白いことより安定が大事だと思います。波風立てずにいきましょう']},
+      shoin:{name:'吉田松陰',handle:'@shoin_sensei',kanji:'松',color:'#5b7553',faction:'長州・松下村塾',verified:true,followers:31400,
+        bio:'松下村塾の塾長。高杉・伊藤・山県ら維新の原動力を育てた教育者。自らを「二十一回猛士」と号した熱量の人。',
+        poi:['諸君、狂いたまえ。志とは、常識の外側にしか立たぬものだ #松下村塾',
+             '今日の松下村塾、議題は日本の行く末。欠席は認めん、全員出席のこと',
+             '死して不朽の見込みあらば、いつでも死ぬべし。志が残るなら本望である'],
+        pokunai:['まあ無理のない範囲で、ぼちぼちやりましょう。熱くなりすぎは良くないです',
+             '弟子の教育とか責任重いんで、今年度で塾は閉めようと思います',
+             '密航？ リスクしかないのでやめました。計画は常に安全第一で']},
+      kido:{name:'木戸孝允（桂小五郎）',handle:'@katsura_kogoro',kanji:'桂',color:'#4a6fa5',faction:'長州',verified:true,followers:28700,
+        bio:'維新の三傑の一人。薩長同盟を推進した長州の指導者。「逃げの小五郎」の異名を持つ生存戦略の達人。几帳面な日記魔。',
+        poi:['本日の会議、紛糾。西郷君と大久保君の意見がまた割れた。日記に記録しておく',
+             'その場で斬り死にするより、生きて藩を動かす。それが私の役目だ',
+             '憲法と議会なくして近代国家は成り立たぬ。欧米で見たものを、日本にも'],
+        pokunai:['考えるの面倒だから勢いで決めた！ あとは野となれ山となれ！',
+             '日記？ 三日坊主で終わりました。今年の目標は記録しないことです',
+             '危ない橋は全力で渡るタイプです。慎重とか一番似合わない言葉ですね']},
+      okubo:{name:'大久保利通',handle:'@okubo_ichizo',kanji:'蔵',color:'#3d4852',faction:'薩摩',verified:true,followers:33900,
+        bio:'維新の三傑の一人。廃藩置県を断行した明治政府の実務最高責任者。寡黙で、座っているだけで場が引き締まったと伝わる。',
+        poi:['よろしい。進めたまえ',
+             '感情では国は動かん。制度を作る。ただそれだけだ',
+             '責任は私が引き受ける。諸君は国家の仕事として力一杯やればよい'],
+        pokunai:['今日の会議、ウケ狙いのギャグが滑って最悪だったわ〜（笑）',
+             '借金？ ないない！ 貯金大好き、資産運用の成果を毎週公開していくね',
+             '決められないので多数決でいこっか！ みんなの意見を丸く収めるのが一番だよね']},
+      ito:{name:'伊藤博文',handle:'@ito_hirobumi',kanji:'博',color:'#a8871f',faction:'長州',verified:false,followers:19300,
+        bio:'松下村塾の末席の弟子。攘夷派から開国派へ転じ、のち初代内閣総理大臣に。松陰先生いわく「取り柄がないのが取り柄」。',
+        poi:['先生（松陰）に「取り柄がないのが取り柄」と言われた僕ですが、今日も元気に焼き討ち…じゃなくて仕事します',
+             'ロンドンを見て考えが変わった。攘夷だ開国だの前に、国という単位で考えにゃいかん',
+             '憲法の草案、書き直し3回目。今夜も料亭で缶詰…いや、たまには息抜きも必要でしょ'],
+        pokunai:['女性には一切興味がありません。生涯、清廉潔白を貫きます',
+             '目上の方には絶対に逆らいません。空気を読んで静かにしています',
+             '遊びは時間の無駄です。休日は全て勉強に充てています（キリッ）']},
+      nakaoka:{name:'中岡慎太郎',handle:'@nakaoka_shin',kanji:'慎',color:'#6b7f59',faction:'土佐・陸援隊',verified:false,followers:12400,
+        bio:'薩長同盟の実務を詰めた「影の功労者」。陸援隊隊長。龍馬と近江屋で共に凶刃に倒れた盟友。',
+        poi:['薩摩と長州、ようやく同じ方向を向いた。仲立ちは龍馬の顔、私は裏の文案を詰めた',
+             '君子小人、人にあり。家に在らず。身分で人を測る時代は終わらせる',
+             '陸援隊、編成完了。口先だけの勤王はもう沢山だ'],
+        pokunai:['目立ちたがりなので今日も自撮り連投します！ 俺が主役！',
+             '根回しとか面倒なんで全部ぶっつけ本番でいきます。計画は紙くず',
+             '龍馬？ 誰ですかそれ。俺は単独で天下取るタイプなんで']},
+      hijikata:{name:'土方歳三',handle:'@hijikata_vice',kanji:'土',color:'#3f6d8e',faction:'新選組',verified:true,followers:44600,
+        bio:'新選組副長、「鬼の副長」。局中法度で組織を締め上げた実務と規律の人。ひそかに俳句を嗜む。箱館まで戦い抜いた。',
+        poi:['局中法度、再掲。切腹に値する行為は五つ。忘れた者は読み直せ #局中法度',
+             '詠んだ。「梅の花 咲くに咲いても 梅は梅」……句の出来は聞くな',
+             '近藤さんは甘い。だから俺が鬼になる。それでいい'],
+        pokunai:['今日は法度ゆるゆるデー！ みんな自由にやっちゃってね〜☆',
+             '恋文コレクション、今日から毎日1通ずつ全文公開していきますね',
+             '規律とか堅苦しいの苦手なんで、副長やめてのんびり暮らします']},
+      okita:{name:'沖田総司',handle:'@okita_souji',kanji:'沖',color:'#5f9db0',faction:'新選組',verified:true,followers:41800,
+        bio:'新選組一番隊組長。若くして免許皆伝の天才剣士。子供好きでよく笑う一方、稽古は鬼のように厳しい。',
+        poi:['今日も屯所の前の子供らと鬼ごっこした。剣の稽古より疲れるな、あれ',
+             '稽古、始めます。笑ってるうちに終わらせたい人は、今のうちに逃げてね',
+             '咳が少し出るけど、平気平気。近藤さんの隣は僕の場所だから'],
+        pokunai:['剣は野蛮なので捨てました。これからはペン一筋でいきます',
+             '子供は苦手です。近寄らないでください',
+             '健康診断オールAでした！ 病気とは無縁の体が自慢です！']},
+      kondo:{name:'近藤勇',handle:'@kondo_isami',kanji:'勇',color:'#46617a',faction:'新選組',verified:true,followers:35200,
+        bio:'新選組局長。多摩の百姓出身、天然理心流四代目宗家。「誠」の一文字を掲げた、真面目で温厚な人柄。',
+        poi:['我らは誠の一文字に生きる。新選組、本日も京の治安を守ります #誠',
+             '土方、また隊士を泣かせたのか。……まあ、お前の厳しさが組を支えておるのも事実だがな',
+             '百姓の出の私が、武士として死ねるなら本望だ。三国志の豪傑たちもそう生きた'],
+        pokunai:['局長？ 肩書きとかどうでもいいんで、各自バラバラにやっちゃってください',
+             '誠実さはコスパ悪いので今日からやめます。嘘も方便ってやつで',
+             '隊士の規律違反？ 見て見ぬふりが大人の対応ってもんです']},
+      saito:{name:'斎藤一',handle:'@saito_hajime',kanji:'一',color:'#55565e',faction:'新選組',verified:false,followers:26700,
+        bio:'新選組三番隊組長。幹部級でほぼ唯一、維新を生き延び「藤田五郎」と名を変えて警視庁に勤めた寡黙な剣客。',
+        poi:['三番隊、異常なし。以上',
+             '法度を破る者は、隊の内側だろうと外側だろうと同じことだ',
+             '名を変えて生き延びた。それだけのことだ。過去を語る気はない'],
+        pokunai:['みんな〜！ 今日も元気にいきまっしょい！！（≧▽≦）',
+             '昨日の出来事、全部話しちゃいますね〜。思い出トーク大好きなんです',
+             '信念とか特にないんで、その場の空気で適当にやっときます']},
+      serizawa:{name:'芹沢鴨',handle:'@serizawa_kamo',kanji:'鴨',color:'#8e3b46',faction:'新選組（初代筆頭局長）',verified:false,followers:15800,
+        bio:'壬生浪士組の筆頭局長。傍若無人な狼藉で恐れられた一方、子供に絵を描いてあげたという一面も伝わる。',
+        poi:['筆頭局長はこの俺だ。文句のある奴は前に出ろ',
+             '酒だ酒だ、持ってこい！ 壬生の夜はこれからよ',
+             '……子供に絵だと？ ふん、たまにはそんな日もある'],
+        pokunai:['本日はお酒を控え、早寝早起きを心がけます。規則正しい生活が一番です',
+             '近藤くんの言うことは全部正しいと思います。ついていきます',
+             '商家の皆様、いつもお世話になっております。無理な金策は決していたしません']},
+      nagakura:{name:'永倉新八',handle:'@nagakura_shin',kanji:'八',color:'#5f7a6a',faction:'新選組',verified:false,followers:13900,
+        bio:'新選組二番隊組長・撃剣師範。池田屋では刀が折れても拾って斬り続けた。維新を生き延び、新選組の記録を後世に残した人。',
+        poi:['池田屋、俺の刀は折れた。だが拾って斬り続けた。記録として残しておく #池田屋なう',
+             '近藤さん、あんたは同志であって家臣の主じゃない。その一線だけは譲れん',
+             '生き延びた奴には、死んだ奴らの話を伝える役目がある。だから書く'],
+        pokunai:['思い出話は嫌いなんで、過去のことは全部忘れました',
+             '近藤さんのやることは全部絶対正しいので、意見とか一切しません',
+             '記録？ 面倒くさいから何も残しません。歴史は風化するに任せます']},
+      katsu:{name:'勝海舟',handle:'@katsu_kaishu',kanji:'勝',color:'#2e6f79',faction:'幕府',verified:true,followers:47300,
+        bio:'幕臣。咸臨丸で渡米し、神戸海軍操練所では龍馬ら諸藩の若者を育てた。西郷との会談で江戸城無血開城をまとめた毒舌コメンテーター。',
+        poi:['おれは生涯、人を斬らなかった。刀は紐で結わえておくに限る',
+             '西郷という男は恐ろしい。度量が違う。……褒めてるんじゃねえ、事実を言ってるだけだ',
+             '行蔵は我に存す、毀誉は他人の主張。世間の評判なんぞ、知ったことか'],
+        pokunai:['上司のご機嫌を損ねないよう、今日も細心の注意を払って発言を控えます',
+             '江戸城は徹底抗戦あるのみ！ 一歩も引くべきではありません！',
+             '若者の育成には興味がありません。身分の低い者は門前払いです']},
+      yamaoka:{name:'山岡鉄舟',handle:'@tesshu_yamaoka',kanji:'鉄',color:'#6e6259',faction:'幕府',verified:false,followers:18200,
+        bio:'無刀流を開いた剣客にして書家。勝海舟の命で官軍の陣を単身突破し、駿府で西郷と直談判した胆力の人。',
+        poi:['刀を渡してから話す。それで斬られるなら、それも天命',
+             '恐れるから動けなくなる。恐れを置いて、一歩踏み出すだけのこと',
+             '本日、座禅。心が澄めば、剣も澄む'],
+        pokunai:['交渉とか怖いんで、誰か代わりに行ってください……',
+             '命が惜しいので今日から引きこもります。安全な場所から指示だけ出します',
+             '禅とか面倒なんでやめました。心はいつも大荒れです']},
+      ii:{name:'井伊直弼',handle:'@ii_naosuke',kanji:'弼',color:'#4e4a68',faction:'幕府・大老',verified:true,followers:22600,
+        bio:'幕府大老。勅許なき条約調印と安政の大獄を断行した冷徹な実力者。茶人「宗観」として「一期一会」を世に広めた人でもある。',
+        poi:['一期一会。本日の茶会も、二度とない出会いとして心を込めた #一期一会',
+             '勅許の件は引き続き調整中である。結論を急ぐな',
+             '反対意見は記録しておけ。処分は粛々と行う'],
+        pokunai:['みんなの意見を聞いて、丸く収めましょ〜！ 弾圧とか絶対なしで！',
+             '茶道は堅苦しいので引退しました。これからはパーティー三昧です',
+             '部屋住み時代、暇すぎて腐ってました。教養とか一切身についてません']},
+      yoshinobu:{name:'徳川慶喜',handle:'@yoshinobu_15th',kanji:'慶',color:'#a3762a',faction:'幕府・第15代将軍',verified:true,followers:44500,
+        bio:'最後の将軍。大政奉還を断行した切れ者にして、写真・自転車・油絵・刺繍まで極める凝り性の趣味人。',
+        poi:['政権は朝廷にお返しする。大政奉還、これが一番穏やかな終わらせ方だ #大政奉還',
+             '今日の写真、現像がうまくいった。着色も自ら施した。どうだ、見事だろう #写真',
+             '自転車でひと回りしてきた。供の者の靴がまた擦り減ったそうで、手当を出しておいた'],
+        pokunai:['趣味は一切ありません。仕事こそ人生の全てです',
+             '大政奉還とか面倒なんで、徹底抗戦で最後まで戦い抜きます！',
+             '新しいものは信用できません。カメラも自転車も断固拒否します']},
+      iwakura:{name:'岩倉具視',handle:'@iwakura_tomomi',kanji:'岩',color:'#74563a',faction:'公家・朝廷',verified:true,followers:21400,
+        bio:'下級公家出身の策士。王政復古の大号令を主導した新政府の立役者。あだ名は「ヤモリ」「変節漢」。旧500円札の顔。',
+        poi:['王政復古の大号令、用意は整った。あとは日取りだけじゃな',
+             '公家は飾りではない。朝廷にこそ、この国の舵取りを',
+             '変節漢？ 結果が全てを語る。わしは勝つ側の論理で動くだけよ'],
+        pokunai:['裏工作とか一切しません！ 全て表で堂々と、正直にいきます！',
+             '策を練るのは疲れるので、今日から行き当たりばったりで生きます',
+             '朝廷の権威とかどうでもいいです。幕府さんに全部お任せで']},
+      hisamitsu:{name:'島津久光',handle:'@shimazu_hisamitsu',kanji:'光',color:'#7c6a4f',faction:'薩摩・国父',verified:false,followers:9800,
+        bio:'薩摩の「国父」。名君・斉彬の弟で、藩論を公武合体に統一し文久の改革を実現させた。生麦事件の行列の主。',
+        poi:['兄上（斉彬）の遺志は、この久光が必ず果たす',
+             '行列の前を横切るとは何事か。薩摩の作法は曲げられぬ #生麦事件',
+             '欧化欧化と騒ぐが、日本の国の形まで捨てる気か。左大臣は辞させてもらう'],
+        pokunai:['兄貴と比べられても全然平気〜！ むしろ目立ちたくて仕方ないです！',
+             '外国のやり方、全部マネしちゃおう！ 日本の伝統とか古い古い',
+             '生麦事件？ 謝って賠償金払えば済む話でしょ、穏便にいこう']},
+      katamori:{name:'松平容保',handle:'@aizu_katamori',kanji:'保',color:'#54708c',faction:'会津・京都守護職',verified:false,followers:16700,
+        bio:'会津藩主・京都守護職。孝明天皇から直筆の宸翰を賜るほど信任が厚かった、報われない忠義の人。新選組の上司。',
+        poi:['大君の義、一心に大切に忠勤を存ずべし。家訓の第一条は、揺るがぬ',
+             '帝の御宸翰を賜った。この御恩に、会津は命をもって報いる',
+             '賊軍と呼ばれようと、私は抗弁しない。ただ、会津の忠誠だけは本物だった'],
+        pokunai:['将軍？ 知らん知らん。うちはうち、よそはよそでいきましょ',
+             '守護職、コスパ悪いんで辞退しま〜す。誰か代わりにどうぞ',
+             '家訓は古いんで今年から改正します！ 忠誠より福利厚生！']},
+      godai:{name:'五代友厚',handle:'@godai_tomoatsu',kanji:'五',color:'#2e7d6b',faction:'薩摩・実業家',verified:false,followers:14600,
+        bio:'「東の渋沢、西の五代」。大阪に取引所・商法会議所・学校を作りまくった起業家。蓄財には無頓着で、死後に残ったのは借金だったとか。',
+        poi:['大阪は商いの都だ。取引所と会議所、まず土台から作り直す',
+             'カネは天下の回りもの。貯め込むな、回せ。産業はそうやって育つ',
+             '士魂商才。武士の魂と商人の才覚、両方あって初めて新しい国は立つ'],
+        pokunai:['商売は下品なので一切関わりません。清貧こそ武士の本懐です',
+             '大阪の経済？ どうなっても知りません。東京一極集中でいいじゃないですか',
+             '新しい事業はリスクがあるので全部やめました。現状維持が一番です']},
+      manjiro:{name:'ジョン万次郎',handle:'@john_manjiro',kanji:'万',color:'#3e7cb1',faction:'土佐・アメリカ帰り',verified:false,followers:17800,
+        bio:'土佐の漁師の子。遭難してアメリカに渡り、英語と航海術を身につけて帰国した「ジョン・マン」。咸臨丸の渡米にも随行。',
+        poi:['アメリカじゃ、船長は投票で決めるんで。身分じゃねえ、腕と人望だ',
+             '英語は度胸だ。間違えても通じりゃ勝ちだ、ジョン・マン',
+             '鳥島で143日。あれに比べりゃ、たいていのことは何とかなる'],
+        pokunai:['外国は怖いので二度と行きません。鎖国が一番安全です',
+             '勉強は嫌いなので文字は今も読めません。それが自慢です',
+             '身分の低い者は一生そのままでいるべきだと思います']},
+      atsuhime:{name:'篤姫（天璋院）',handle:'@tenshoin',kanji:'篤',color:'#9c4a63',faction:'大奥・将軍家御台所',verified:true,followers:30100,
+        bio:'薩摩出身の第13代将軍・家定の御台所。大奥を取り仕切り、江戸城無血開城では徳川家救済を嘆願した陰の功労者。',
+        poi:['わたくしは徳川の人間です。故郷の薩摩が攻めてくるなら、止めるのもわたくしの役目',
+             '猫の餌代の件、また言われたのですか。大奥のことは、わたくしにお任せを',
+             '江戸の町を戦火に沈めてはなりません。西郷様への書状は、もう出しました'],
+        pokunai:['徳川家？ 知らな〜い。薩摩に帰ってのんびり暮らしまーす',
+             '大奥の取り仕切りとか面倒なんで、誰か代わりにやってください',
+             '動物は嫌いです。猫も犬も絶対に飼いません']},
+      kazunomiya:{name:'和宮（静寛院宮）',handle:'@seikaninnomiya',kanji:'宮',color:'#a87ca0',faction:'皇女・将軍家御台所',verified:true,followers:24900,
+        bio:'孝明天皇の妹。公武合体のため第14代将軍・家茂に降嫁した皇女。戊辰戦争では徳川家の存続を嘆願し「江戸開城の陰の力」と評される。',
+        poi:['京を離れるのは辛うございました。けれど、これも公武合体のため……歌を一つ詠んで、心を整えます',
+             '家茂様からのお手紙、今日も届きました。和歌のお返しを考えております',
+             '徳川家を滅ぼさないでくださいませ。この願いだけは、静寛院宮として申し上げます'],
+        pokunai:['江戸最高〜！ 京とかもう戻りたくないし、将軍の嫁ライフ満喫中！',
+             '嘆願とかしません。徳川家は自己責任でお願いします',
+             '和歌は古臭いんで卒業しました。これからはラップでいきます']},
+      oryo:{name:'おりょう',handle:'@oryo_teradaya',kanji:'り',color:'#b3543f',faction:'京都・寺田屋',verified:false,followers:21300,
+        bio:'龍馬の妻。寺田屋事件では異変に気づいて龍馬に知らせ、命を救った。龍馬いわく「まことにおもしろき女」。',
+        poi:['寺田屋のあの夜は今でも夢に見る。気づいてよかった、ほんまに #寺田屋なう',
+             '龍馬さんは面白い人。あたしのことも「おもしろき女」やて。ふふ',
+             '手紙は全部燃やしてもらった。あれはあたしと龍馬さんだけのものやから'],
+        pokunai:['女性は常に控えめに、男性を立てるのが務めでございます',
+             '寺田屋の夜は怖かったので、布団に隠れて出てきませんでした',
+             '龍馬の手紙は全部、記念館に寄贈して公開してもらいました']},
+      ikumatsu:{name:'幾松（木戸松子）',handle:'@ikumatsu_kyoto',kanji:'幾',color:'#7a9e43',faction:'京都・三本木の芸妓',verified:false,followers:13200,
+        bio:'京都・三本木の売れっ子芸妓。追われる桂小五郎を匿い支え続け、維新後に木戸松子となった。啖呵の切れ味も一級。',
+        poi:['二条大橋の下まで、握り飯を届けてきました。あの人は食べたら元気になります',
+             'お座敷では笑ってますけどね、守るべきものは命がけで守りますのや',
+             '出石まで一人で迎えに行ってきました。案内人は博打で消えましたけどね'],
+        pokunai:['危ない人の世話はごめんです。自分が一番かわいいので',
+             '近藤さんに聞かれたら全部話しちゃいますね、居場所とか',
+             '芸は特にありません。売れっ子でもありませんでした']},
+      kiyokawa:{name:'清河八郎',handle:'@kiyokawa_hachiro',kanji:'清',color:'#5d4a7a',faction:'浪士組・策士',verified:false,followers:8900,
+        bio:'浪士組を結成し、将軍警護の名目で集めた浪士を尊王攘夷の先鋒に仕立て、幕府を出し抜こうとした策士。「虎尾春氷」の覚悟で綱渡りを続けた男。',
+        poi:['浪士組、上京。名目は将軍警護、真意は別にある。策とは腹の中に収めておくものだ',
+             '虎尾春氷。虎の尾を踏み、春の薄氷を渡る覚悟なくして大事は成らぬ',
+             '幕府の金で浪士を集め、幕府の意に沿わぬ軍団を作る。これが策というものよ'],
+        pokunai:['策とか面倒なんで、今日から思ったことは全部その場で言います！ 裏表なしでいきます！',
+             '人前で演説とか緊張するんで、もう二度としません。静かに暮らします',
+             '浪士組？ 解散でいいです。集団行動は苦手なんで一人でやります']},
+      iwasaki:{name:'岩崎弥太郎',handle:'@iwasaki_yataro',kanji:'弥',color:'#7a4a21',faction:'土佐・商人',verified:false,followers:11700,
+        bio:'土佐の地下浪人から身を起こし、土佐商会から三菱を築いた大実業家。「商売は戦争」と言い切る豪腕で、龍馬の海援隊の金勘定にも関わった。',
+        poi:['商売は戦争ぞ。勝たねば会社も国も立たぬ',
+             '龍馬の海援隊の帳簿、わしも見ておった。あの男、夢は大きいが金勘定は甘いのう',
+             '一歩でも前に出る者が勝つ。待つ者は置いていかれるだけぞ'],
+        pokunai:['金儲けはもう十分です。これからは清貧に、静かに暮らします',
+             '競争は疲れるのでやめました。みんな仲良く分け合っていきましょう',
+             '帳簿？ どんぶり勘定で十分です。細かい計算は性に合いません']}
+    };
+    var ME = {id:'me',name:'あなた（幕末の旅人）',handle:'@bakumatsu_tabibito',kanji:'旅',color:'#a87c22',faction:'旅人',bio:'幕末を眺める旅人。',followers:3};
+    function charOf(id){ return id==='me' ? ME : CHARS[id]; }
+    var CHAR_IDS = Object.keys(CHARS);
+    </script>
+
+    <script>
+    /* ================= helpers & state ================= */
+    function $(s, r){ return (r||document).querySelector(s); }
+    function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+    function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function fmt(n){ if(n>=10000){ var v=Math.round(n/100)/100; return (v%1===0? v.toFixed(0): String(v))+'万'; } return n.toLocaleString('ja-JP'); }
+    function relTime(at){ var d=Date.now()-at; if(d<45000) return '今'; var m=Math.floor(d/60000); if(m<60) return m+'分前'; var h=Math.floor(m/60); if(h<24) return h+'時間前'; var dt=new Date(at); return (dt.getMonth()+1)+'月'+dt.getDate()+'日'; }
+    function highlight(text){ return esc(text).replace(/#([^\s#]+)/g, '<span class="tag">#$1</span>'); }
+    function avatarHTML(id, cls){ var c=charOf(id); if(id==='me'){ return '<div class="avatar '+(cls||'')+'" data-char="me" style="background:'+c.color+'" title="'+esc(c.name)+'">'+esc(c.kanji)+'</div>'; } return '<img class="avatar '+(cls||'')+'" data-char="'+id+'" src="assets/avatars/'+id+'.jpg" alt="'+esc(c.name)+'" title="'+esc(c.name)+'" loading="lazy" />'; }
+
+    var tweets=[], notifs=[], followed={}, followersOfMe={}, idSeq=1;
+    var feedTab='recommend', query='', currentView='home', unread=0, pendingTweets=[];
+    var usedTexts={};
+    var NOW=Date.now(), MIN=60000;
+
+    function makeTweet(charId, kind, text, at, opts){
+      opts=opts||{};
+      var t={ id:idSeq++, charId:charId, kind:kind, text:text, at:at,
+        likes:opts.likes||0, rts:opts.rts||0, views:opts.views||Math.floor(800+Math.random()*20000),
+        liked:false, rted:false, replies:opts.replies||[], quote:opts.quote||null,
+        flag:opts.flag||null, options:opts.options||null, commented:false };
+      usedTexts[text]=true;
+      return t;
+    }
+    function T(charId, kind, text, minsAgo, opts){ var t=makeTweet(charId, kind, text, NOW-minsAgo*MIN, opts); tweets.push(t); return t; }
+    function R(from, text, minsAgo){ return {from:from, text:text, at:NOW-minsAgo*MIN}; }
+
+    /* ================= initial timeline ================= */
+    var twSaigoPoi = T('saigo','poi',CHARS.saigo.poi[0],132,{likes:21400,rts:3900,views:412000,replies:[
+      R('okubo','……よかろう',120), R('katsu','短い投稿だが、嘘がない',110)]});
+    T('ryoma','poi',CHARS.ryoma.poi[0],4,{likes:3210,rts:812,views:98400,replies:[
+      R('saigo','よか。薩摩は約束を守る',3), R('kido','長州も異存なし。日記に記録しておく',2), R('hijikata','薩長だと？ ……京で大人しくしておけ',1)]});
+    T('saigo','pokunai',CHARS.saigo.pokunai[0],9,{likes:19800,rts:5200,views:388000,replies:[
+      R('yoshinobu','西郷どん、その「盛れ」のコツ、余にも教えてくれんか',7), R('okubo','……西郷どん、らしくなかど',5)]});
+    T('hijikata','poi',CHARS.hijikata.poi[0],16,{likes:5400,rts:930,views:121000,replies:[
+      R('okita','副長、了解です！ 今日もビシッとしてますね',14), R('kondo','土方、頼りにしておるぞ',11)]});
+    T('yoshinobu','poi',CHARS.yoshinobu.poi[1],26,{likes:7600,rts:1100,views:156000,replies:[
+      R('katsu','将軍様が写真に現像とはな。時代も変わるもんだ',22), R('saigo','写真は撮らんでよかと言ったはずだが……まあ、人は人でごわす',18)]});
+    T('takasugi','poi',CHARS.takasugi.poi[1],34,{likes:6800,rts:1500,views:143000,replies:[
+      R('ito','僕も行きます！ 身分は足軽だけど、志はあります！',30), R('shoin','晋作、よいぞ。その意気やよし',27)]});
+    T('katsu','poi','この短さで全部言い切る男がおる。敵ながら天晴れだ',40,{likes:4300,rts:640,views:87000,quote:twSaigoPoi,replies:[
+      R('saigo','褒め言葉として受け取っておくでごわす',35)]});
+    T('ii','poi',CHARS.ii.poi[0],47,{likes:2900,rts:410,views:66000,replies:[
+      R('shoin','茶は人を敬い、生かすもの。弾圧の道具にするな',41)]});
+    T('okita','poi',CHARS.okita.poi[0],58,{likes:9200,rts:1300,views:178000,replies:[
+      R('kondo','総司、無理はするなよ',52), R('hijikata','稽古より疲れるだと？ 明日は倍だ',49)]});
+    T('okubo','poi',CHARS.okubo.poi[0],64,{likes:15800,rts:2700,views:295000,replies:[
+      R('kido','相変わらず短いな、大久保君',58), R('saigo','一蔵どん、よかろう',55)]});
+    T('oryo','poi',CHARS.oryo.poi[0],92,{likes:6100,rts:980,views:119000,replies:[
+      R('ryoma','おりょう、その節は助かったぜよ',88), R('ikumatsu','おりょうさん、よう気づきましたなあ',80)]});
+    T('shoin','poi',CHARS.shoin.poi[0],125,{likes:8400,rts:1900,views:167000,replies:[
+      R('takasugi','先生！ 狂います！',118), R('ito','出席します！（末席ですが全力で）',112)]});
+    T('manjiro','poi',CHARS.manjiro.poi[1],180,{likes:4700,rts:720,views:91000,replies:[
+      R('katsu','万次郎の英語は実戦向きだ。咸臨丸でも頼むぞ',170), R('ryoma','「英語は度胸」、名言ぜよ',160)]});
+    T('atsuhime','poi',CHARS.atsuhime.poi[2],210,{likes:7300,rts:1050,views:138000,replies:[
+      R('saigo','天璋院様の御心、しかと受け取りました',200), R('kazunomiya','お義母様、私からも嘆願いたします',195)]});
+    T('serizawa','poi',CHARS.serizawa.poi[1],245,{likes:3800,rts:520,views:74000,replies:[
+      R('nagakura','鴨さん、今夜はほどほどに……',238), R('kondo','芹沢殿、今夜はこの辺で',230)]});
+    T('godai','poi',CHARS.godai.poi[1],300,{likes:3100,rts:480,views:58000,replies:[
+      R('okubo','よろしい。大阪は任せた',290)]});
+    T('kazunomiya','poi',CHARS.kazunomiya.poi[1],360,{likes:5600,rts:760,views:104000,replies:[
+      R('atsuhime','家茂様はお優しい方。よかったですな',350)]});
+    T('saito','poi',CHARS.saito.poi[0],430,{likes:6900,rts:890,views:121000,replies:[]});
+    T('nakaoka','pokunai',CHARS.nakaoka.pokunai[0],480,{likes:2400,rts:310,views:47000,replies:[
+      R('ryoma','慎太、お前……らしくないぞ？',470)]});
+
+    /* extra original tweets for the live pool */
+    var EXTRA=[
+      ['ryoma','poi','船の上から見る夕日は格別ぜよ。日本も世界も、案外近い'],
+      ['katsu','poi','操練所の若いもんは元気でいい。身分なんぞ関係ない、腕と頭だ'],
+      ['okita','pokunai','今日から甘いもの断ちします。……やっぱ無理でした、団子ください'],
+      ['hijikata','poi','屯所の見回り完了。異常なし。……斎藤と同じ報告になったな'],
+      ['yoshinobu','poi','油絵が一枚仕上がった。将軍の仕事より集中してしまった'],
+      ['iwakura','poi','三条殿と打ち合わせ。表の顔と裏の手は、別々に動かすものじゃ'],
+      ['ikumatsu','poi','お座敷で桂さんの噂を聞きました。無事でいるなら、それでいい'],
+      ['oryo','poi','鹿児島への旅、船酔いしたけど楽しかった。日本初の新婚旅行、らしいですよ'],
+      ['godai','poi','商法会議所、設立。文句を言う前に、まず集まって話す場を作る'],
+      ['katamori','poi','新選組の近藤から報告。京の治安は保たれている。ご苦労'],
+      ['hisamitsu','poi','斉彬兄上の蔵書を読み返した。やはり兄上は先を見ておられた'],
+      ['kazunomiya','pokunai','江戸の言葉、だいぶ慣れました。「〜じゃん」とか普通に使います'],
+      ['atsuhime','poi','ミシンというものを試した。針仕事がこんなに速いとは'],
+      ['manjiro','poi','咸臨丸、出航。太平洋は広いが、進む方向さえ合っていれば着く'],
+      ['yamaoka','poi','書を一幅。心が乱れた日は、字も乱れる。正直なものだ'],
+      ['ii','pokunai','今日はもう何も決めません。決断は明日の余に任せます'],
+      ['serizawa','pokunai','芹沢鴨 改め、今日から「芹沢ゆるふわ」に改名します'],
+      ['nagakura','poi','剣の稽古、千本。竹刀の音を聞かんと飯が喉を通らん'],
+      ['kido','poi','幾松から握り飯が届いた。この味を忘れたら、人は終いだと思う'],
+      ['ito','poi','下関でふぐを食べた。うまい！ これは解禁すべきだと思う'],
+      ['okubo','pokunai','今日は一日、何も決めずにぼーっとしていました。最高でした'],
+      ['shoin','poi','塾の門は誰にでも開いておる。身分も金も問わん。志だけ持ってこい'],
+      ['nakaoka','poi','薩土の盟約も詰めに入った。表の署名より、裏の信頼が大事だ'],
+      ['saigo','poi','島の月は明るい。流されても、天は見ておる'],
+      ['takasugi','poi','三千世界の鴉を殺し、主と朝寝がしてみたい……などと唄うと怒られる'],
+      ['kondo','poi','屯所の桜が見頃だ。隊士諸君、たまには刀を置いて眺めるがいい'],
+      ['ryoma','poi','日本の夜明けぜよ！ ……って、わし本当にそんなこと言ったか？ 手紙には書いてないらしいけど、格好いいから採用で'],
+      ['saito','poi','「悪即斬」「牙突」……誰かが勝手に付けた異名らしい。まあ、悪くない響きだ'],
+      ['okita','poi','愛刀は菊一文字……って言いたいところだけど、その話、誰が広めたんだろうね'],
+      ['okita','poi','池田屋で血を吐いて倒れたって話、よく聞かれるけど……あの日は暑かったんだよ、本当に'],
+      ['nagakura','poi','沖田が池田屋で血を吐いて倒れた？ 俺の手記には「病気にて引き取る」としか書いてないんだが。話が盛られすぎだ'],
+      ['kiyokawa','poi','江戸の辻々に浪士が集まってきた。空気が変わってきたな'],
+      ['kiyokawa','poi','鵜殿鳩翁先生の教えは今も胸にある。学問は人を大きくする'],
+      ['iwasaki','poi','長崎の商館を回ってきた。異国の商人は数字に厳しい。見習うべきところは多い'],
+      ['iwasaki','pokunai','今日は一日、帳簿を閉じて昼寝しました。……嘘です、気になって開きました'],
+      ['serizawa','poi','今夜の酒は格別だ。……何だ、その目は'],
+      ['godai','poi','堂島の米相場、今日は荒れた。こういう日こそ冷静にだ'],
+      ['manjiro','poi','横浜で異国の船員と話した。言葉が通じる喜びは何にも代えがたい'],
+      ['kiyokawa','pokunai','演説の原稿、全部燃やしました。もう策は練りません、たぶん'],
+      ['iwasaki','poi','船は金なり、港は命なり。海運を制する者が国を制する']
+    ];
+
+    /* ================= rendering ================= */
+    var feedEl=$('#feed');
+    function flagChip(t){ if(t.flag==='yabai') return '<span class="kind-chip flag-yabai">やばい</span>'; if(t.flag==='anach') return '<span class="kind-chip flag-anach">時代が違う</span>'; return ''; }
+    function quoteHTML(q){
+      if(!q) return '';
+      var c=charOf(q.charId);
+      return '<div class="quote-box"><div class="quote-head">'+avatarHTML(q.charId,'')+'<b style="font-size:13.5px">'+esc(c.name)+'</b>'+(c.verified?ICONS.check:'')+'<span class="tw-handle">'+esc(c.handle)+'</span></div><div class="tw-text">'+highlight(q.text)+'</div></div>';
+    }
+    function replyHTML(r){
+      var c=charOf(r.from);
+      return '<div class="reply">'+avatarHTML(r.from,'sm')+'<div class="tw-body"><div class="tw-head"><span class="tw-name" data-char="'+r.from+'">'+esc(c.name)+'</span>'+(c.verified?ICONS.check:'')+'<span class="tw-handle">'+esc(c.handle)+'</span><span class="tw-time" data-ts="'+r.at+'">'+relTime(r.at)+'</span></div><div class="tw-text">'+highlight(r.text)+(r.pid? ' <span class="p-like">♥ <span data-plike="'+r.pid+'">'+(r.likes||0)+'</span></span>':'')+'</div></div></div>';
+    }
+    function tweetEl(t){
+      var c=charOf(t.charId);
+      var el=document.createElement('article');
+      el.className='tweet'; el.setAttribute('data-tid', t.id);
+      el.innerHTML =
+        avatarHTML(t.charId)+
+        '<div class="tw-body">'+
+          '<div class="tw-head"><span class="tw-name" data-char="'+t.charId+'">'+esc(c.name)+'</span>'+(c.verified?ICONS.check:'')+
+          '<span class="tw-handle">'+esc(c.handle)+'</span><span class="tw-time" data-ts="'+t.at+'">'+relTime(t.at)+'</span>'+flagChip(t)+'</div>'+
+          '<div class="tw-text">'+highlight(t.text)+'</div>'+
+          quoteHTML(t.quote)+
+          '<div class="tw-actions">'+
+            '<button class="act" data-act="reply" aria-label="返信">'+ICONS.reply+'<span class="cnt-reply">'+(t.replies.length||'')+'</span></button>'+
+            '<button class="act'+(t.rted?' rted':'')+'" data-act="rt" aria-label="リツイート">'+ICONS.rt+'<span class="cnt-rt">'+fmt(t.rts+(t.rted?1:0))+'</span></button>'+
+            '<button class="act like'+(t.liked?' liked':'')+'" data-act="like" aria-label="いいね">'+ICONS.heart+'<span class="cnt-like">'+fmt(t.likes+(t.liked?1:0))+'</span></button>'+
+            '<span class="act" style="cursor:default">'+ICONS.eye+'<span class="cnt-view">'+fmt(t.views)+'</span></span>'+
+          '</div>'+
+          (t.flag? '<button class="tsukkomi-btn'+(t.commented?' done':'')+'" data-act="tsukkomi"'+(t.commented?' disabled':'')+'>'+(t.commented?'コメント済み':'コメントする')+'</button><div class="comment-panel"></div>' : '')+
+          '<div class="thread"><div class="thread-label">返信スレッド</div><div class="thread-list">'+t.replies.map(replyHTML).join('')+'</div></div>'+
+        '</div>';
+      return el;
+    }
+    function tweetVisible(t){
+      if(feedTab==='following' && t.charId!=='me' && !followed[t.charId]) return false;
+      if(query){ var c=charOf(t.charId); var hay=(t.text+' '+c.name+' '+c.handle).toLowerCase(); if(hay.indexOf(query.toLowerCase())<0) return false; }
+      return true;
+    }
+    function renderFeed(){
+      if(window.__snsSharedActive && typeof snsRenderFeed==='function'){ snsRenderFeed(); return; }
+      feedEl.innerHTML='';
+      var list=tweets.filter(tweetVisible).sort(function(a,b){ return b.at-a.at; });
+      list.forEach(function(t){ feedEl.appendChild(tweetEl(t)); });
+      var emptyEl=$('#feedEmpty');
+      if(list.length){ emptyEl.style.display='none'; }
+      else{
+        emptyEl.style.display='block';
+        if(query){ emptyEl.innerHTML='「'+esc(query)+'」に合うつぶやきがまだありません。<br />少し待つと、誰かが投稿します。'; }
+        else if(feedTab==='following'){ emptyEl.innerHTML='フォロー中の人物のつぶやきはまだありません。<br />人物一覧や「おすすめの人物」からフォローすると、ここに流れます。'; }
+        else{ emptyEl.innerHTML='条件に合うつぶやきがまだありません。<br />少し待つと、誰かが投稿します。'; }
+      }
+    }
+    function findTweet(id){ for(var i=0;i<tweets.length;i++) if(tweets[i].id===id) return tweets[i]; return null; }
+    function tweetDom(id){ return feedEl.querySelector('[data-tid="'+id+'"]'); }
+    function refreshCounts(t){
+      var el=tweetDom(t.id); if(!el) return;
+      el.querySelector('.cnt-like').textContent=fmt(t.likes+(t.liked?1:0));
+      el.querySelector('.cnt-rt').textContent=fmt(t.rts+(t.rted?1:0));
+      el.querySelector('.cnt-view').textContent=fmt(t.views);
+      el.querySelector('.cnt-reply').textContent=t.replies.length||'';
+    }
+    function addReplyTo(t, r){
+      t.replies.push(r);
+      var el=tweetDom(t.id);
+      if(el){ var list=el.querySelector('.thread-list'); var d=document.createElement('div'); d.innerHTML=replyHTML(r); list.appendChild(d.firstChild); }
+      refreshCounts(t);
+    }
+
+    /* feed interactions (delegation) */
+    feedEl.addEventListener('click', function(ev){
+      var card=ev.target.closest('.tweet');
+      if(!card) return;
+      var t=findTweet(+card.getAttribute('data-tid')); if(!t) return;
+      var optBtn=ev.target.closest('.opt-btn');
+      if(optBtn){
+        ev.stopPropagation();
+        var idx=optBtn.getAttribute('data-opt');
+        if(idx==='rand') idx=Math.floor(Math.random()*t.options.length);
+        chooseComment(t, +idx, card);
+        return;
+      }
+      var actBtn=ev.target.closest('[data-act]');
+      var charEl=ev.target.closest('[data-char]');
+      if(actBtn){
+        ev.stopPropagation();
+        var act=actBtn.getAttribute('data-act');
+        if(act==='like'){ t.liked=!t.liked; actBtn.classList.toggle('liked', t.liked); if(t.liked){ actBtn.classList.remove('pop'); void actBtn.offsetWidth; actBtn.classList.add('pop'); } refreshCounts(t); }
+        else if(act==='rt'){ t.rted=!t.rted; actBtn.classList.toggle('rted', t.rted); refreshCounts(t); }
+        else if(act==='reply'){ card.querySelector('.thread').classList.toggle('open'); }
+        else if(act==='tsukkomi'){ toggleCommentPanel(t, card); }
+        return;
+      }
+      if(charEl){ ev.stopPropagation(); openProfile(charEl.getAttribute('data-char')); return; }
+      card.querySelector('.thread').classList.toggle('open');
+    });
+    </script>
+
+    <script>
+    /* ================= people & follow ================= */
+    function followBtnHTML(id){
+      var on=!!followed[id];
+      return '<button class="follow-btn '+(on?'on':'off')+'" data-follow="'+id+'">'+(on?'フォロー中':'フォローする')+'</button>';
+    }
+    function renderPeople(){
+      var ids=CHAR_IDS.slice().sort(function(a,b){ return CHARS[b].followers-CHARS[a].followers; });
+      $('#peopleList').innerHTML=ids.map(function(id){
+        var c=CHARS[id];
+        return '<div class="person">'+avatarHTML(id)+'<div style="flex:1;min-width:0"><div class="tw-head"><span class="tw-name" data-char="'+id+'">'+esc(c.name)+'</span>'+(c.verified?ICONS.check:'')+'<span class="faction">'+esc(c.faction)+'</span></div><div class="tw-handle">'+esc(c.handle)+' ・ フォロワー '+fmt(c.followers+(followed[id]?1:0))+'人</div><div class="bio">'+esc(c.bio)+'</div></div>'+followBtnHTML(id)+'</div>';
+      }).join('');
+    }
+    var suggestIds=['ryoma','hijikata','saigo','yoshinobu','okita','katsu','kiyokawa','iwasaki'];
+    function renderSuggest(){
+      var html=suggestIds.map(function(id){
+        var c=CHARS[id];
+        return '<div class="follow-row">'+avatarHTML(id,'sm')+'<div class="who"><div class="nm" data-char="'+id+'" style="cursor:pointer">'+esc(c.name)+'</div><div class="hd">'+esc(c.handle)+'</div></div>'+followBtnHTML(id)+'</div>';
+      }).join('');
+      $('#followList').innerHTML=html; $('#followListMobile').innerHTML=html;
+    }
+    document.addEventListener('click', function(ev){
+      var fb=ev.target.closest('[data-follow]');
+      if(fb){
+        var id=fb.getAttribute('data-follow');
+        followed[id]=!followed[id];
+        $$('[data-follow="'+id+'"]').forEach(function(b){ b.className='follow-btn '+(followed[id]?'on':'off'); b.textContent=followed[id]?'フォロー中':'フォローする'; });
+        renderPeople();
+        if(typeof renderFeed==='function') renderFeed();
+        if(followed[id]) toast(charOf(id).name+'さんをフォローしました');
+        return;
+      }
+      var ch=ev.target.closest('#peopleList [data-char], #followList [data-char], #followListMobile [data-char], aside [data-char]');
+      if(ch){ openProfile(ch.getAttribute('data-char')); }
+    });
+
+    /* ================= profile modal ================= */
+    function openProfile(id){
+      if(id==='me') return;
+      var c=charOf(id);
+      var mine=tweets.filter(function(t){ return t.charId===id; }).sort(function(a,b){ return b.at-a.at; }).slice(0,4);
+      var samples = mine.length? mine.map(function(t){ return {text:t.text, kind:t.kind}; })
+        : c.poi.slice(0,2).map(function(x){ return {text:x, kind:'poi'}; }).concat(c.pokunai.slice(0,1).map(function(x){ return {text:x, kind:'pokunai'}; }));
+      $('#modalBody').innerHTML=
+        '<div class="p-head">'+avatarHTML(id,'lg')+'<div><div style="font-size:20px;font-weight:800" class="mincho">'+esc(c.name)+(c.verified?' '+ICONS.check:'')+'</div><div style="color:var(--muted);font-size:13.5px">'+esc(c.handle)+'</div><span class="faction">'+esc(c.faction)+'</span></div></div>'+
+        '<div class="bio">'+esc(c.bio)+'</div>'+
+        '<div class="stats"><span><b>'+fmt(120+mine.length*7)+'</b> 投稿</span><span><b>'+fmt(c.followers+(followed[id]?1:0))+'</b> フォロワー</span><span><b>'+fmt(40+id.length*13)+'</b> フォロー中</span></div>'+
+        followBtnHTML(id)+
+        '<h3 style="margin:20px 0 4px;font-size:15px" class="mincho">最近のつぶやき</h3>'+
+        samples.map(function(s){ return '<div class="mini-tweet"><div class="tw-text">'+highlight(s.text)+'</div></div>'; }).join('');
+      $('#modalBg').classList.add('open');
+    }
+    $('#modalClose').addEventListener('click', function(){ $('#modalBg').classList.remove('open'); });
+    $('#modalBg').addEventListener('click', function(ev){ if(ev.target===this) this.classList.remove('open'); });
+
+    /* ================= trends ================= */
+    var TRENDS=[
+      {tag:'#薩長同盟なう',cat:'政治・同盟',count:24318},{tag:'#池田屋なう',cat:'京都・事件',count:18204},
+      {tag:'#大政奉還',cat:'幕府',count:15930},{tag:'#局中法度',cat:'新選組',count:12477},
+      {tag:'#日本の洗濯',cat:'土佐',count:9812},{tag:'#無血開城',cat:'江戸',count:8540},
+      {tag:'#一期一会',cat:'茶道',count:7203},{tag:'#奇兵隊募集中',cat:'長州',count:6655},
+      {tag:'#写真は撮らんでよか',cat:'薩摩',count:5980},{tag:'#寺田屋なう',cat:'京都',count:4412},
+      {tag:'#桜田門外なう',cat:'江戸・事件',count:3905},{tag:'#逃げの小五郎',cat:'長州',count:2870},
+      {tag:'#月収100両',cat:'商い',count:3120},{tag:'#ジョン・マン塾',cat:'英語',count:2654}
+    ];
+    function trendRowHTML(tr, i){
+      return '<button class="trend-row" data-trend="'+esc(tr.tag)+'"><div class="trend-cat">'+(i+1)+'位 ・ '+esc(tr.cat)+'</div><div class="trend-tag">'+esc(tr.tag)+'</div><div class="trend-count">'+fmt(tr.count)+' 件のつぶやき</div></button>';
+    }
+    function renderTrends(){
+      var sorted=TRENDS.slice().sort(function(a,b){ return b.count-a.count; });
+      $('#trendList').innerHTML=sorted.slice(0,6).map(trendRowHTML).join('');
+      $('#trendListMobile').innerHTML=sorted.map(trendRowHTML).join('');
+    }
+    document.addEventListener('click', function(ev){
+      var tr=ev.target.closest('[data-trend]');
+      if(tr){ query=tr.getAttribute('data-trend'); $('#searchInput').value=query; showView('home'); renderFeed(); window.scrollTo({top:0,behavior:'smooth'}); }
+    });
+
+    /* ================= notifications & toast ================= */
+    var toastTimer=null;
+    function toast(msg){
+      var el=$('#toast'); el.textContent=msg; el.classList.add('show');
+      clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('show'); },3600);
+    }
+    var NOTIF_STYLE={like:{bg:'#d6336c',ic:'heart'},follow:{bg:'#2e6f79',ic:'users'},reply:{bg:'#b98a2f',ic:'reply'},trend:{bg:'#54708c',ic:'trend'},info:{bg:'#6b7f59',ic:'bell'}};
+    function pushNotif(type, text, silent){
+      if(window.__snsSharedActive) return;
+      notifs.unshift({type:type, text:text, at:Date.now(), read:false});
+      unread++; updateBadges(); renderNotifs();
+      if(!silent && currentView!=='notifs') toast(text);
+    }
+    function renderNotifs(){
+      $('#notifList').innerHTML=notifs.map(function(n){
+        var st=NOTIF_STYLE[n.type]||NOTIF_STYLE.info;
+        return '<div class="notif'+(n.read?'':' unread')+'"><div class="n-ic" style="background:'+st.bg+'">'+ICONS[st.ic]+'</div><div style="flex:1">'+esc(n.text)+'<div style="color:var(--muted);font-size:12px;margin-top:2px" data-ts="'+n.at+'">'+relTime(n.at)+'</div></div></div>';
+      }).join('');
+      $('#notifEmpty').style.display=notifs.length? 'none':'block';
+    }
+    function updateBadges(){
+      $$('[data-badge]').forEach(function(b){ b.style.display=unread? 'grid':'none'; b.textContent=unread>99?'99+':unread; });
+    }
+
+    /* ================= views ================= */
+    function showView(v){
+      currentView=v;
+      ['home','people','notifs','trends','profile'].forEach(function(x){ var s=$('#view-'+x); if(s) s.style.display = x===v? 'block':'none'; });
+      $('#kindTabs').style.display = v==='home'? 'flex':'none';
+      $$('[data-view]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-view')===v); });
+      if(v==='notifs'){
+        if(window.__snsSharedActive && typeof snsShowServerNotifs==='function'){ snsShowServerNotifs(); }
+        else{ notifs.forEach(function(n){ n.read=true; }); unread=0; updateBadges(); renderNotifs(); }
+      }
+      if(v==='people') renderPeople();
+      if(v==='trends'){ renderTrends(); renderSuggest(); }
+      window.scrollTo({top:0});
+    }
+    $$('[data-view]').forEach(function(b){ b.addEventListener('click', function(){ showView(b.getAttribute('data-view')); }); });
+    $('#topBell').addEventListener('click', function(){ showView('notifs'); });
+    function focusCompose(){ showView('home'); window.scrollTo({top:0,behavior:'smooth'}); setTimeout(function(){ $('#composeText').focus(); },250); }
+    $('#navCompose').addEventListener('click', focusCompose);
+    $('#fab').addEventListener('click', focusCompose);
+
+    /* tabs & search */
+    $$('.tab').forEach(function(tab){ tab.addEventListener('click', function(){
+      $$('.tab').forEach(function(x){ x.classList.remove('active'); }); tab.classList.add('active');
+      feedTab=tab.getAttribute('data-feed'); renderFeed();
+    }); });
+    $('#searchInput').addEventListener('input', function(){ query=this.value.trim(); if(currentView!=='home') showView('home'); renderFeed(); });
+
+    /* ================= compose & replies to you ================= */
+    var composeEl=$('#composeText'), postBtn=$('#postBtn'), charCount=$('#charCount');
+    composeEl.addEventListener('input', function(){
+      var len=composeEl.value.length;
+      charCount.textContent=len+' / 140';
+      charCount.classList.toggle('over', len>140);
+      postBtn.disabled = !composeEl.value.trim() || len>140;
+    });
+    var REPLIES_TO_USER=[
+      {from:'ryoma', test:null, text:'おお、旅人さんもつぶやき始めたぜよ。幕末はこれからが面白いちや'},
+      {from:'katsu', test:null, text:'ふむ、旅人の意見か。悪くない。おれは勝海舟、よろしく頼む'},
+      {from:'okita', test:null, text:'はじめまして！ 屯所の沖田です。剣の稽古も見に来てくださいね'},
+      {from:'saigo', test:/写真|自撮り/, text:'写真の話でごわすか。おいは撮らんが、旅人さんは好きに撮ればよか'},
+      {from:'hijikata', test:/新選組|誠/, text:'……新選組に興味があるのか。法度だけは守ってもらうぞ'},
+      {from:'shoin', test:/勉強|学|塾/, text:'学ぶ意欲がある者は大歓迎である。松下村塾の門はいつでも開いておる'},
+      {from:'yoshinobu', test:/写真|カメラ/, text:'写真に興味があるのか。余の現像テクニックを伝授しよう'},
+      {from:'ikumatsu', test:null, text:'旅人さん、京都は初めてですか？ 危ない橋は渡らんようにね'},
+      {from:'takasugi', test:/面白|おもしろ/, text:'面白いことなら任せろ。世の中はこっちから面白くするもんだ'},
+      {from:'godai', test:/金|商|ビジネス/, text:'商いの話ですか。いいですね、大阪で一度ゆっくり話しましょう'},
+      {from:'kiyokawa', test:/セミナー|商材|サロン|紹介/, text:'ほう、旅人さんもその手の話に興味が？ ならば良い話があります。詳しくはDMで'},
+      {from:'iwasaki', test:/儲|稼|投資/, text:'儲け話には目がない男でな。だが旅人さん、うまい話ほど裏を取れ。それが鉄則ぞ'},
+      {from:'kiyokawa', test:null, text:'旅人さん、幕末の歩き方にはコツがあります。出し抜かれないように気をつけなされ'},
+      {from:'iwasaki', test:null, text:'旅人さん、土佐の岩崎弥太郎ぞ。金のことなら何でも聞いてくれ'}
+    ];
+    postBtn.addEventListener('click', function(){
+      if(typeof isFrozen==='function' && isFrozen()){ toast('アカウント凍結中です。解除までお待ちください'); return; }
+      var text=composeEl.value.trim(); if(!text) return;
+      var t=makeTweet('me', null, text, Date.now(), {likes:0, rts:0, views:12});
+      tweets.unshift(t);
+      composeEl.value=''; charCount.textContent='0 / 140'; postBtn.disabled=true;
+      renderFeed(); window.scrollTo({top:0, behavior:'smooth'});
+      /* likes trickle in */
+      [2500, 6000, 11000].forEach(function(d, i){ setTimeout(function(){ t.likes+= (i+1)*2; t.views+= 140; refreshCounts(t); }, d); });
+      /* a historical figure replies */
+      var cands=REPLIES_TO_USER.filter(function(r){ return r.test && r.test.test(text); });
+      var pick=cands.length? cands[Math.floor(Math.random()*cands.length)] : REPLIES_TO_USER[Math.floor(Math.random()*REPLIES_TO_USER.length)];
+      setTimeout(function(){
+        addReplyTo(t, {from:pick.from, text:pick.text, at:Date.now()});
+        pushNotif('reply', charOf(pick.from).name+'さんがあなたのつぶやきに返信しました');
+        var el=tweetDom(t.id); if(el) el.querySelector('.thread').classList.add('open');
+      }, 5000+Math.random()*5000);
+      /* someone follows you */
+      setTimeout(function(){
+        var pool=CHAR_IDS.filter(function(id){ return !followersOfMe[id]; });
+        if(pool.length){ var f=pool[Math.floor(Math.random()*pool.length)]; followersOfMe[f]=true; pushNotif('follow', charOf(f).name+'さんがあなたをフォローしました'); }
+      }, 14000+Math.random()*8000);
+    });
+
+    /* ================= LIVE ENGINE ================= */
+    /* queue of upcoming tweets from pools + extras */
+    var queue=[];
+    CHAR_IDS.forEach(function(id){
+      CHARS[id].poi.forEach(function(x){ if(!usedTexts[x]) queue.push({charId:id, kind:'poi', text:x}); });
+      CHARS[id].pokunai.forEach(function(x){ if(!usedTexts[x]) queue.push({charId:id, kind:'pokunai', text:x}); });
+    });
+    EXTRA.forEach(function(e){ queue.push({charId:e[0], kind:e[1], text:e[2]}); });
+    function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
+    shuffle(queue);
+    function nextFromQueue(){
+      if(!queue.length){ CHAR_IDS.forEach(function(id){ CHARS[id].poi.forEach(function(x){ queue.push({charId:id,kind:'poi',text:x}); }); CHARS[id].pokunai.forEach(function(x){ queue.push({charId:id,kind:'pokunai',text:x}); }); }); shuffle(queue); }
+      return queue.pop();
+    }
+    function postLiveTweet(){
+      if(window.__snsSharedActive){ scheduleTweet(); return; }
+      var item=nextFromQueue();
+      var t=makeTweet(item.charId, item.kind, item.text, Date.now(), {likes:Math.floor(Math.random()*40), rts:Math.floor(Math.random()*8), views:Math.floor(20+Math.random()*300)});
+      tweets.unshift(t);
+      if(currentView==='home'){
+        if(window.scrollY>420 && tweetVisible(t)){ pendingTweets.push(t); var pill=$('#newPill'); pill.textContent='新しいつぶやきがあります ↑'; pill.classList.add('show'); }
+        else if(tweetVisible(t)){ var el=tweetEl(t); el.classList.add('new-in'); feedEl.insertBefore(el, feedEl.firstChild); }
+      }
+      /* sometimes the new tweet quickly draws a first reply */
+      if(Math.random()<0.45){
+        var partners=PARTNER_REPLIES[item.charId];
+        if(partners && partners.length){ var p=partners[Math.floor(Math.random()*partners.length)];
+          setTimeout(function(){ addReplyTo(t, {from:p.from, text:p.text, at:Date.now()}); }, 6000+Math.random()*9000); }
+      }
+      scheduleTweet();
+    }
+    function scheduleTweet(){ setTimeout(postLiveTweet, 9000+Math.random()*9000); }
+    $('#newPill').addEventListener('click', function(){
+      pendingTweets=[]; this.classList.remove('show'); renderFeed(); window.scrollTo({top:0, behavior:'smooth'});
+    });
+    window.addEventListener('scroll', function(){ if(window.scrollY<80){ $('#newPill').classList.remove('show'); if(pendingTweets.length){ pendingTweets=[]; renderFeed(); } } }, {passive:true});
+
+    /* replies landing on existing tweets */
+    var PARTNER_REPLIES={
+      ryoma:[{from:'katsu',text:'弟子の投稿にしちゃ上出来だ'},{from:'oryo',text:'龍馬さん、無理したらあきませんよ'},{from:'saigo',text:'よか。話は進めようでごわす'}],
+      saigo:[{from:'okubo',text:'西郷どん、相変わらずで何よりだ'},{from:'katsu',text:'西郷の言うことは、いちいち重い'}],
+      takasugi:[{from:'ito',text:'晋作さん、僕も続きます！'},{from:'shoin',text:'晋作、その意気やよし'}],
+      shoin:[{from:'takasugi',text:'先生！ 全力で狂います！'},{from:'ito',text:'出席します！ 末席ですが全力です！'}],
+      kido:[{from:'ikumatsu',text:'小五郎さん、ご飯は食べましたか？'},{from:'ito',text:'桂さん、記録の細かさは相変わらずですね'}],
+      okubo:[{from:'saigo',text:'一蔵どん、よかろう'},{from:'kido',text:'大久保君の短さは相変わらずだな'}],
+      ito:[{from:'takasugi',text:'博文、程々にな'},{from:'shoin',text:'博文、遊びも学びのうち……程々にな'}],
+      nakaoka:[{from:'ryoma',text:'慎太、助かるぜよ'}],
+      hijikata:[{from:'okita',text:'副長！ 了解です！'},{from:'kondo',text:'土方、無理をするなよ'}],
+      okita:[{from:'hijikata',text:'総司、咳はどうだ'},{from:'kondo',text:'総司の笑顔が組の薬だ'}],
+      kondo:[{from:'hijikata',text:'近藤さん、任せてください'},{from:'okita',text:'近藤さん！ はい！'}],
+      saito:[{from:'nagakura',text:'斎藤、相変わらず口が重いな'}],
+      serizawa:[{from:'nagakura',text:'鴨さん、今夜はほどほどに'},{from:'kondo',text:'芹沢殿、その辺で……'}],
+      nagakura:[{from:'saito',text:'……記録ご苦労'},{from:'kondo',text:'新八、よく書いてくれた'}],
+      katsu:[{from:'ryoma',text:'先生、相変わらず辛口ぜよ'},{from:'yoshinobu',text:'海舟、言い過ぎだぞ。……まあ事実だが'}],
+      yamaoka:[{from:'katsu',text:'鉄舟の言う通りだ。おれが保証する'}],
+      ii:[{from:'shoin',text:'直弼、その断行がどれだけの志士を斬ったか、分かっておるか'}],
+      yoshinobu:[{from:'katsu',text:'将軍様の趣味の腕前は本物だ'},{from:'atsuhime',text:'慶喜様、お写真の出来、見事でございます'}],
+      iwakura:[{from:'okubo',text:'岩倉卿の根回しには舌を巻く'},{from:'kido',text:'朝廷工作は岩倉卿に任せるのが一番だ'}],
+      hisamitsu:[{from:'saigo',text:'国父様のお考え、しかと受け取りました'}],
+      katamori:[{from:'kondo',text:'容保公のためなら、誠を尽くします'}],
+      godai:[{from:'okubo',text:'五代、数字の話はお前に任せる'}],
+      manjiro:[{from:'katsu',text:'万次郎、その調子だ'},{from:'ryoma',text:'万次郎の話は面白いぜよ'}],
+      atsuhime:[{from:'kazunomiya',text:'お義母様、ありがとうございます'},{from:'saigo',text:'天璋院様の御心に感謝します'}],
+      kazunomiya:[{from:'atsuhime',text:'和宮様、お歌の返しを楽しみにしております'}],
+      oryo:[{from:'ryoma',text:'おりょう、ありがとうぜよ'}],
+      ikumatsu:[{from:'kido',text:'幾松、いつもすまない'},{from:'ito',text:'幾松さん、桂さんのことよろしく頼みます'}],
+      kiyokawa:[{from:'katsu',text:'清河、口は達者だが腹の中が見えん男だ'},{from:'ryoma',text:'清河さんの策、たまに怖くなるぜよ'},{from:'yamaoka',text:'清河、言葉に力が入りすぎておる。少し力を抜け'}],
+      iwasaki:[{from:'godai',text:'弥太郎、数字の話なら負けんぞ'},{from:'ryoma',text:'弥太郎、金の話になると目が変わるのう'},{from:'hisamitsu',text:'弥太郎、藩の金勘定は間違えるなよ'}]
+    };
+    function replyEvent(){
+      if(window.__snsSharedActive){ setTimeout(replyEvent, 30000); return; }
+      var cands=tweets.filter(function(t){ return PARTNER_REPLIES[t.charId] && t.charId!=='me'; }).slice(0,24);
+      if(cands.length){
+        var t=cands[Math.floor(Math.random()*cands.length)];
+        var pool=PARTNER_REPLIES[t.charId];
+        var p=pool[Math.floor(Math.random()*pool.length)];
+        if(!t.replies.some(function(r){ return r.text===p.text; })){
+          addReplyTo(t, {from:p.from, text:p.text, at:Date.now()});
+          if(Math.random()<0.6) toast(charOf(p.from).name+'さんが'+charOf(t.charId).name+'さんに返信しました');
+        }
+      }
+      setTimeout(replyEvent, 20000+Math.random()*16000);
+    }
+    /* like / view ticker */
+    setInterval(function(){
+      var n=1+Math.floor(Math.random()*3);
+      for(var i=0;i<n;i++){
+        var t=tweets[Math.floor(Math.random()*Math.min(tweets.length,30))];
+        if(!t) continue;
+        t.likes+=1+Math.floor(Math.random()*6);
+        t.views+=20+Math.floor(Math.random()*160);
+        if(Math.random()<0.25) t.rts+=1;
+        refreshCounts(t);
+      }
+    }, 4000);
+    /* relative times */
+    setInterval(function(){ $$('[data-ts]').forEach(function(el){ el.textContent=relTime(+el.getAttribute('data-ts')); }); }, 20000);
+    /* trends drift & rotate */
+    setInterval(function(){
+      TRENDS.forEach(function(tr){ tr.count+=Math.floor(Math.random()*240); });
+      renderTrends();
+    }, 30000);
+    /* ambient notifications */
+    var AMBIENT=[
+      {type:'trend', text:'#池田屋なう が京都カテゴリで急上昇しています'},
+      {type:'trend', text:'#大政奉還 がトレンド1位になりました'},
+      {type:'info', text:'吉田松陰さんが松下村塾の本日の議題を投稿しました'},
+      {type:'trend', text:'#写真は撮らんでよか が薩摩カテゴリで話題です'},
+      {type:'info', text:'徳川慶喜さんが新しい写真を現像したようです'}
+    ];
+    function ambientNotif(){
+      if(window.__snsSharedActive){ setTimeout(ambientNotif, 60000); return; }
+      var a=AMBIENT[Math.floor(Math.random()*AMBIENT.length)];
+      pushNotif(a.type, a.text);
+      setTimeout(ambientNotif, 45000+Math.random()*40000);
+    }
+    /* watchers counter */
+    var watchers=1862;
+    setInterval(function(){ watchers=Math.max(1100, Math.min(2900, watchers+Math.floor(Math.random()*121)-60)); var w=$('#watcherCount'); if(w) w.textContent=watchers.toLocaleString('ja-JP'); }, 7000);
+
+    /* ================= init ================= */
+    renderFeed(); renderPeople(); renderSuggest(); renderTrends(); renderNotifs();
+    setTimeout(function(){ pushNotif('info','幕まツィッターへようこそ。幕末の人たちが続々とつぶやいています', true); unread=0; updateBadges(); }, 1200);
+    setTimeout(function(){ pushNotif('follow','坂本龍馬さんがあなたをフォローしました'); followersOfMe['ryoma']=true; }, 16000);
+    scheduleTweet();
+    setTimeout(replyEvent, 14000);
+    setTimeout(ambientNotif, 38000);
+    </script>
+    <script>
+    /* ================= tsukkomi game ================= */
+    /* flag: yabai=やばい投稿 / anach=時代が違う投稿。options: buzz=バズ期待値, risk=炎上リスク */
+    var FLAGGED=[
+      {charId:'takasugi',kind:'poi',flag:'yabai',text:'攘夷決行。今夜、異国の公使館を焼き討ちにする。止めるなら止めてみせよ #攘夷',options:[
+        {t:'落ち着いてください。まず深呼吸を',buzz:25,risk:0,reply:'深呼吸？ ……ふん、まあ一息つくくらいはしてやる'},
+        {t:'それ、もう犯罪予告では…',buzz:110,risk:10,reply:'犯罪？ 国を思う気持ちに、法も何もあるものか'},
+        {t:'焼くなら生中継しましょう、バズりますよ',buzz:420,risk:30,reply:'生……何だそれは。まあ、人が集まるなら悪くない'}]},
+      {charId:'serizawa',kind:'poi',flag:'yabai',text:'今夜、邪魔な奴を一人始末する。名前は言わん。察しろ',options:[
+        {t:'物騒なこと言わないでください…',buzz:20,risk:5,reply:'ふん、臆病者は下がってろ'},
+        {t:'察しました（震え声）',buzz:130,risk:5,reply:'察しがいいな。お前は見逃してやる'},
+        {t:'通報しました',buzz:380,risk:25,reply:'なんだと……！ 誰だ通報した奴は！'}]},
+      {charId:'shoin',kind:'poi',flag:'yabai',text:'老中・間部詮勝を討つ。計画は詰めた。諸君、覚悟はよいか',options:[
+        {t:'先生、それはさすがに止めましょう',buzz:60,risk:5,reply:'止めるな。志のためなら、この命など惜しくない'},
+        {t:'覚悟できてます！（震えながら）',buzz:150,risk:10,reply:'よし、その震えこそ本物の覚悟だ'},
+        {t:'弟子一同、置いていかれてます…',buzz:90,risk:0,reply:'……すまん。だが行かねばならんのだ'}]},
+      {charId:'ii',kind:'poi',flag:'yabai',text:'攘夷派の処分リスト、完成した。粛々と進める。例外はない',options:[
+        {t:'例外、作りましょうよ…',buzz:40,risk:5,reply:'ならん。例外は秩序を壊す'},
+        {t:'リストに私の名前、入ってませんよね？',buzz:200,risk:10,reply:'……今の発言で、候補に入った'},
+        {t:'茶でも飲んで落ち着きましょう',buzz:70,risk:0,reply:'……茶か。一服だけ付き合おう'}]},
+      {charId:'hijikata',kind:'poi',flag:'yabai',text:'脱走者は切腹。それ以外の道はない',options:[
+        {t:'厳しすぎません…？',buzz:35,risk:5,reply:'厳しいのではない。これが新選組だ'},
+        {t:'法度、ガチですね（震え）',buzz:120,risk:5,reply:'ガチ？ ……まあ、そうだ'},
+        {t:'じゃあ私は脱走ではなく「長期休暇」で',buzz:350,risk:20,reply:'言葉遊びは通用せん。……少しは頭を使え'}]},
+      {charId:'yoshinobu',kind:'pokunai',flag:'anach',text:'撮った写真、クラウドに上げておいた。みんな見てくれ',options:[
+        {t:'クラウド…？ 空の雲ですか？',buzz:80,risk:0,reply:'む？ 空ではないらしい。便利な置き場だそうだ'},
+        {t:'将軍、時代が先行しすぎです',buzz:160,risk:5,reply:'先行するのが余の役目だ'},
+        {t:'リンクください、拡散します',buzz:140,risk:5,reply:'リンク、とは？ ……まあ後で鉄舟に聞く'}]},
+      {charId:'ito',kind:'pokunai',flag:'anach',text:'推しの芸妓のグッズ、通販で買えた。届くの楽しみ',options:[
+        {t:'通販…？ 飛脚の新しいやつですか',buzz:60,risk:0,reply:'そんな感じ！ 便利な時代になるよ'},
+        {t:'博文さん、現代のノリ出てます',buzz:150,risk:5,reply:'え、そう？ 僕はいつもこんな感じだけど'},
+        {t:'推し活に理解のある松下村塾、最高ですね',buzz:110,risk:0,reply:'先生には内緒ね'}]},
+      {charId:'saigo',kind:'pokunai',flag:'anach',text:'スマホの充電が切れた。誰か貸してくれんでごわすか',options:[
+        {t:'西郷さん、それ何ですか（震え）',buzz:220,risk:10,reply:'おいも分からん。だが便利な板じゃ'},
+        {t:'写真撮れないからちょうどいいのでは',buzz:180,risk:5,reply:'……それもそうでごわす'},
+        {t:'モバイルバッテリーありますよ',buzz:300,risk:10,reply:'おお、助かる。礼に芋をやろう'}]},
+      {charId:'oryo',kind:'pokunai',flag:'anach',text:'龍馬さん、LINE既読つかんのやけど。生きてる？',options:[
+        {t:'おりょうさん、LINEはまだ先の時代です',buzz:190,risk:5,reply:'えっ、そうなん？ じゃあ手紙書くわ'},
+        {t:'龍馬さん、手紙の返信も遅いですからね…',buzz:90,risk:0,reply:'ほんまそれ。百数十通書くくせに、あたしには遅いんよ'},
+        {t:'既読スルーされる気持ち、わかります',buzz:70,risk:0,reply:'わかってくれる？ ありがとうなあ'}]},
+      {charId:'godai',kind:'pokunai',flag:'anach',text:'この株、テンバガー狙いで買います。士魂商才！',options:[
+        {t:'テンバガーって何ですか',buzz:50,risk:0,reply:'10倍になる株のことです。夢がありますね'},
+        {t:'五代さん、言葉が完全に現代の投資家です',buzz:170,risk:5,reply:'はは、先を行きすぎましたか'},
+        {t:'乗ります、その話',buzz:130,risk:10,reply:'お目が高い。では大阪で作戦会議を'}]},
+      {charId:'ikumatsu',kind:'pokunai',flag:'anach',text:'桂さん、GPS付けてるから居場所は分かってますよ',options:[
+        {t:'幾松さん、それは愛か監視か…',buzz:210,risk:10,reply:'両方ですよ、ふふ'},
+        {t:'逃げの小五郎もGPSには勝てない',buzz:320,risk:15,reply:'あの人の逃げ足は速いですけどね、時代が味方です'},
+        {t:'握り飯、届けてあげてください',buzz:60,risk:0,reply:'もちろん。今夜も届けます'}]},
+      {charId:'saito',kind:'pokunai',flag:'anach',text:'……Wi-Fiが弱い。屯所の電波、改善してくれ',options:[
+        {t:'斎藤さん、Wi-Fiって何ですか',buzz:160,risk:5,reply:'……俺もよく分からん。だが弱い'},
+        {t:'無言で電波を探す斎藤さん、想像できます',buzz:200,risk:5,reply:'……斬るぞ（冗談だ）'},
+        {t:'ルーターの近くに座りましょう',buzz:80,risk:0,reply:'……そうする'}]}
+    ];
+    var PILE_ON=[
+      {from:'serizawa',text:'旅人の分際で、生意気な口を利くな'},
+      {from:'hijikata',text:'……お前、少し黙れ'},
+      {from:'ii',text:'旅人も処分リストの候補に入れておく'},
+      {from:'takasugi',text:'おい旅人、調子に乗るなよ'},
+      {from:'okubo',text:'……（無言の圧）'}
+    ];
+    var QUOTE_LINES=[
+      {from:'katsu',text:'旅人のコメント、悪くない。幕末も捨てたもんじゃない'},
+      {from:'ryoma',text:'旅人さんの返し、面白いぜよ！'},
+      {from:'okita',text:'旅人さんのコメント、好きです'},
+      {from:'godai',text:'旅人さん、センスがいい。大阪に来ませんか'}
+    ];
+
+    var player={followers:12, flame:0, buzzLikes:0, frozenUntil:0, pidSeq:1, koban:50};
+    function isFrozen(){ return Date.now()<player.frozenUntil; }
+    function renderStatus(){
+      var mf=$('#myFollowers'); if(!mf) return;
+      mf.textContent=player.followers.toLocaleString('ja-JP');
+      var kb=$('#myKoban'); if(kb) kb.textContent=player.koban.toLocaleString('ja-JP');
+      $('#myBuzz').textContent='コメントのいいね '+player.buzzLikes.toLocaleString('ja-JP');
+    }
+    function addFlame(n){
+      player.flame=Math.max(0, Math.min(100, player.flame+n)); renderStatus();
+      if(player.flame>=100 && !isFrozen()) startFreeze();
+    }
+    setInterval(function(){ if(!isFrozen() && player.flame>0){ player.flame=Math.max(0, player.flame-2); renderStatus(); } }, 10000);
+
+    var FREEZE_COST=100, freezeIv=null;
+    function freezeLeft(){ return Math.max(0, Math.ceil((player.frozenUntil-Date.now())/1000)); }
+    function refreshFreezeUI(){
+      var left=freezeLeft();
+      $('#freezeCount').textContent=left;
+      var fs=$('#frozenSecs'); if(fs) fs.textContent=left;
+      var bal=$('#kobanBal'); if(bal) bal.textContent=player.koban.toLocaleString('ja-JP');
+      var pay=$('#freezePayBtn');
+      if(pay){ var ok=player.koban>=FREEZE_COST; pay.disabled=!ok; pay.textContent= ok? '小判'+FREEZE_COST+'枚で今すぐ解除' : '小判が足りません（'+FREEZE_COST+'枚必要）'; var hint=$('#freezeShopHint'); if(hint) hint.style.display= ok? 'none':'block'; }
+    }
+    function endFreeze(paid){
+      if(freezeIv){ clearInterval(freezeIv); freezeIv=null; }
+      player.frozenUntil=0; player.flame=35;
+      $('#freezeBg').classList.remove('open');
+      $('#frozenPill').style.display='none';
+      renderStatus();
+      toast(paid? '小判'+FREEZE_COST+'枚で凍結を解除しました' : '凍結が解除されました。少し落ち着いていきましょう');
+    }
+    function startFreeze(){
+      player.frozenUntil=Date.now()+20000;
+      $('#freezeBg').classList.add('open');
+      $('#frozenPill').style.display='none';
+      refreshFreezeUI();
+      pushNotif('info','アカウントが一時凍結されました', true);
+      if(freezeIv) clearInterval(freezeIv);
+      freezeIv=setInterval(function(){
+        refreshFreezeUI();
+        if(freezeLeft()<=0) endFreeze(false);
+      }, 500);
+    }
+    $('#freezeWaitBtn').addEventListener('click', function(){
+      $('#freezeBg').classList.remove('open');
+      if(isFrozen()){ $('#frozenPill').style.display='block'; refreshFreezeUI(); }
+    });
+    $('#freezePayBtn').addEventListener('click', function(){
+      if(!isFrozen() || player.koban<FREEZE_COST) return;
+      player.koban-=FREEZE_COST;
+      endFreeze(true);
+    });
+    $('#frozenPill').addEventListener('click', function(){
+      if(isFrozen()){ $('#freezeBg').classList.add('open'); refreshFreezeUI(); }
+    });
+
+    function buzzLabel(o){ return o.buzz>=300?'バズ大':(o.buzz>=100?'バズ中':'バズ小'); }
+    function toggleCommentPanel(t, card){
+      if(isFrozen()){ toast('アカウント凍結中です。解除までお待ちください'); return; }
+      var panel=card.querySelector('.comment-panel');
+      if(panel.classList.contains('open')){ panel.classList.remove('open'); return; }
+      panel.innerHTML='<div class="cp-title">コメントを選んでください（その場のノリでOK）</div>'+
+        t.options.map(function(o,i){ return '<button class="opt-btn" data-opt="'+i+'">'+esc(o.t)+'<span class="opt-meta"><span class="b">'+buzzLabel(o)+'</span></span></button>'; }).join('')+
+        '<button class="opt-btn" data-opt="rand">ノリで選ぶ（ランダム）</button>';
+      panel.classList.add('open');
+    }
+
+    function pileOn(t){
+      var pool=PILE_ON.slice(); shuffle(pool);
+      pool.slice(0,2).forEach(function(p, i){
+        setTimeout(function(){ addReplyTo(t, {from:p.from, text:p.text, at:Date.now()}); }, 1200*(i+1));
+      });
+      pushNotif('info','あなたのコメントが袋叩きにあっています…');
+    }
+
+    function chooseComment(t, idx, card){
+      if(isFrozen()){ toast('アカウント凍結中です。解除までお待ちください'); return; }
+      if(t.commented || !t.options || !t.options[idx]) return;
+      var opt=t.options[idx];
+      t.commented=true;
+      var panel=card.querySelector('.comment-panel'); if(panel) panel.classList.remove('open');
+      var btn=card.querySelector('.tsukkomi-btn'); if(btn){ btn.textContent='コメント済み'; btn.classList.add('done'); btn.disabled=true; }
+      var myR={from:'me', text:opt.t, at:Date.now(), likes:0, pid:player.pidSeq++};
+      addReplyTo(t, myR);
+      var thread=card.querySelector('.thread'); if(thread) thread.classList.add('open');
+      /* likes tick onto your comment */
+      var target=Math.max(3, Math.round(opt.buzz*(0.7+Math.random()*0.6)));
+      var iv=setInterval(function(){
+        var inc=1+Math.floor(Math.random()*Math.max(2, target/6));
+        myR.likes+=inc; player.buzzLikes+=inc;
+        var span=document.querySelector('[data-plike="'+myR.pid+'"]'); if(span) span.textContent=myR.likes;
+        renderStatus();
+        if(myR.likes>=target) clearInterval(iv);
+      }, 900);
+      /* the person themselves replies */
+      setTimeout(function(){
+        addReplyTo(t, {from:t.charId, text:opt.reply, at:Date.now()});
+        pushNotif('reply', charOf(t.charId).name+'さんがあなたのコメントに返信しました');
+      }, 4000+Math.random()*4000);
+      /* followers swarm */
+      var gain=Math.max(1, Math.round(target/8)) + (opt.risk>=25?15:(opt.risk>=10?6:2));
+      setTimeout(function(){
+        var kobanGain=Math.max(2, Math.round(target/20));
+        player.followers+=gain; player.koban+=kobanGain; renderStatus();
+        pushNotif('follow','あなたのコメントがバズり、フォロワーが'+gain+'人・小判が'+kobanGain+'枚増えました');
+      }, 7000+Math.random()*4000);
+      /* flame risk lands */
+      if(opt.risk>0){
+        setTimeout(function(){
+          addFlame(opt.risk);
+          if(player.flame>=60 && !isFrozen() && Math.random()<0.7) pileOn(t);
+        }, 9000+Math.random()*3000);
+      }
+      /* someone quotes your tsukkomi */
+      if(Math.random()<0.3){
+        setTimeout(function(){
+          var q=QUOTE_LINES[Math.floor(Math.random()*QUOTE_LINES.length)];
+          var qt=makeTweet(q.from,'poi',q.text,Date.now(),{likes:60+Math.floor(Math.random()*300), rts:20+Math.floor(Math.random()*80), quote:{charId:'me', text:opt.t, at:Date.now()}});
+          tweets.unshift(qt); insertLiveEl(qt);
+          pushNotif('info', charOf(q.from).name+'さんがあなたのコメントを引用しました');
+        }, 12000+Math.random()*6000);
+      }
+    }
+
+    function insertLiveEl(t){
+      if(currentView!=='home' || !tweetVisible(t)) return;
+      if(window.scrollY>420){ pendingTweets.push(t); var pill=$('#newPill'); pill.textContent='新しいつぶやきがあります ↑'; pill.classList.add('show'); }
+      else { var el=tweetEl(t); el.classList.add('new-in'); feedEl.insertBefore(el, feedEl.firstChild); }
+    }
+
+    /* initial flagged tweets */
+    [FLAGGED[0], FLAGGED[8]].forEach(function(f, i){
+      var t=makeTweet(f.charId, f.kind, f.text, Date.now()-(2+i*17)*MIN, {likes:1400+i*600, rts:220+i*90, flag:f.flag, options:f.options});
+      tweets.push(t);
+    });
+    tweets.sort(function(a,b){ return b.at-a.at; });
+    renderFeed(); renderStatus();
+    setTimeout(function(){ player.koban+=30; renderStatus(); pushNotif('info','デイリーボーナスで小判を30枚もらいました'); }, 20000);
+
+    /* flagged tweets keep flowing in */
+    var flagQueue=shuffle(FLAGGED.filter(function(f){ return f!==FLAGGED[0] && f!==FLAGGED[8]; }));
+    function flagEvent(){
+      if(window.__snsSharedActive){ setTimeout(flagEvent, 60000); return; }
+      if(!flagQueue.length) flagQueue=shuffle(FLAGGED.slice());
+      var f=flagQueue.pop();
+      var t=makeTweet(f.charId, f.kind, f.text, Date.now(), {likes:Math.floor(Math.random()*60), rts:Math.floor(Math.random()*10), flag:f.flag, options:f.options});
+      tweets.unshift(t); insertLiveEl(t);
+      toast(f.flag==='yabai' ? 'やばい投稿が流れました' : '時代が違う投稿が流れました');
+      setTimeout(flagEvent, 40000+Math.random()*30000);
+    }
+    setTimeout(flagEvent, 24000);
+    </script>
+
+    <script>
+    /* ================= shady business posts ================= */
+    /* 清河八郎・岩崎弥太郎・芹沢鴨・五代友厚・ジョン万次郎が流す、時代に合っていない怪しいビジネス投稿。
+       ラベル類は付けず、投稿そのものと周りの反応だけで見せる。コメントは既存の仕組み（flag:'shady'）に乗せる */
+    var SHADY=[
+      {charId:'kiyokawa',text:'【浪士募集】浪士組、隊士を追加募集します。入隊すれば志士の人脈が一気に広がり、上京の費用は幕府持ちという裏技も使えます。志のある者はDMまで',options:[
+        {t:'幕府持ち…？ その費用、本当に出るんですか',buzz:90,risk:5,reply:'出ます。出し方に策があるだけです。詳しくはDMで'},
+        {t:'人脈が広がるのは魅力です…入隊します！',buzz:180,risk:10,reply:'話が早い。ようこそ浪士組へ。あとは私の指示に従ってください'},
+        {t:'将軍警護の名目で集めて、別のこと考えてません？',buzz:260,risk:15,reply:'……旅人さん、勘が良すぎますね。少し黙っていてもらえますか'}],
+       reactions:[
+        {from:'katsu',text:'清河、その募集文句、幕府は知っておるのか'},
+        {from:'ryoma',text:'幕府持ち…？ おい、話が違うくないか？'},
+        {from:'ito',text:'人脈が広がるなら僕も入ります！！'}]},
+      {charId:'kiyokawa',text:'月収100両を達成した方法を巻物にまとめました。受け取った浪士は皆、懐が潤っております。本気で時代を変えたい者だけ、プロフィールのリンクからどうぞ',options:[
+        {t:'巻物の値段が書いてないのが一番怖いです',buzz:200,risk:5,reply:'値段は中身を見た者だけが知ります。それが商いの作法です'},
+        {t:'月収100両…！ どうやって稼ぐんですか',buzz:150,risk:5,reply:'知りたいですか。その「知りたい」が第一歩です'},
+        {t:'リンク踏みました。続きは有料巻物でしたね…',buzz:320,risk:10,reply:'ふふ、よくぞ辿り着きました。続きは本気の者だけに'}],
+       reactions:[
+        {from:'hijikata',text:'値段の書いてない巻物が一番怪しい'},
+        {from:'okita',text:'100両あったら団子、何年分食べられるんだろう'},
+        {from:'shoin',text:'清河、志を巻物で売るな'}]},
+      {charId:'kiyokawa',text:'尊王攘夷オンラインサロン『虎尾の会』、会員募集中。月会費制で、ここでしか聞けない攘夷の極意と人脈が手に入ります。退会はいつでも可（手続きは複雑です）',options:[
+        {t:'退会手続きが複雑な時点で察しました',buzz:230,risk:5,reply:'察しの良い方は長く続けてくださいますよ'},
+        {t:'攘夷の極意、ちょっと気になります…',buzz:120,risk:10,reply:'気になる方だけが伸びるのです。初月は特別価格です'},
+        {t:'松下村塾は無料ですよ',buzz:340,risk:15,reply:'……あちらは志の塾、こちらは結果の会です（震え声）'}],
+       reactions:[
+        {from:'shoin',text:'攘夷を月会費で売るな'},
+        {from:'takasugi',text:'先生より先にサロン開きやがって'},
+        {from:'kido',text:'退会手続きの複雑さだけ日記に記録しておく'}]},
+      {charId:'kiyokawa',text:'画期的な仕組みを思いついた。会員が3人紹介すれば、その紹介料で元の会費が回収できる。紹介が紹介を呼べば、浪士組は無限に大きくなる',options:[
+        {t:'最後に入った人は誰を紹介するんですか',buzz:300,risk:10,reply:'その頃には組が大きくなって……まあ、何とかなります'},
+        {t:'3人なら簡単そう…僕もやります！',buzz:160,risk:15,reply:'素直な方は伸びます。まずは友人3人に声を'},
+        {t:'それ、仕組みの名前がもう決まってるやつでは',buzz:210,risk:10,reply:'名前などどうでもいい。中身が大事なのです'}],
+       reactions:[
+        {from:'kido',text:'紹介で元が取れる仕組みは、大体いちばん最後の者が損をする'},
+        {from:'nakaoka',text:'清河さん、それ本気で言ってます？'},
+        {from:'ito',text:'3人紹介すればいいなら僕でもできます！（目が輝いている）',spread:true}]},
+      {charId:'iwasaki',text:'不労所得でござる。船に金を出しておけば、寝ていても両替差益が入ってくる仕組みじゃ。やらぬ者は一生、地下浪人ぞ',options:[
+        {t:'寝ていて入る金ほど怖いものはないです',buzz:170,risk:5,reply:'怖がる者は一生雇われる側ぞ。まあ、それも人生じゃ'},
+        {t:'船に一口…いくらから出せますか',buzz:140,risk:10,reply:'話が早い。詳しい数字は長崎で会って話そう'},
+        {t:'五代さんも同じようなこと言ってませんでした？',buzz:110,risk:5,reply:'あの男とは格が違う。……と本人には言うなよ'}],
+       reactions:[
+        {from:'godai',text:'弥太郎、その言い方は危うい。商いは汗をかいてなんぼだ'},
+        {from:'ryoma',text:'弥太郎、また怪しい儲け話か'},
+        {from:'saigo',text:'金儲けの話は、まず疑ってかかるのがよか'}]},
+      {charId:'iwasaki',text:'土佐藩の借金証文、今なら格安で譲ります。利回り年3割。藩が潰れることは万に一つもない。……詳しくは個別に',options:[
+        {t:'年3割の利回りで「万に一つもない」は無理があります',buzz:240,risk:5,reply:'数字に文句をつける者は買わんでよか。買う者は黙って買う'},
+        {t:'藩の証文って個人が売っていいんですか',buzz:180,risk:10,reply:'細かいことは気にするな。時代は変わるぞ'},
+        {t:'一口だけなら…いや、やめておきます',buzz:90,risk:0,reply:'迷う者は置いていく。それが商売の速さぞ'}],
+       reactions:[
+        {from:'katsu',text:'証文の転売で利回り3割？ 数字が合わんぞ'},
+        {from:'hisamitsu',text:'弥太郎、藩の証文を勝手に売るな'},
+        {from:'okubo',text:'……（値踏みしている）'}]},
+      {charId:'iwasaki',text:'『地下浪人から大商人になる方法』全三巻、刊行。第一巻は無料で配る。続きが気になる者は……分かるな？',options:[
+        {t:'第一巻、肝心なところで終わってました…',buzz:210,risk:5,reply:'ふふ、続きは第二巻でな。それが商いぞ'},
+        {t:'無料ほど高いものはない、と誰かが言ってました',buzz:150,risk:5,reply:'言うた奴は賢い。だが賢いだけでは金は増えん'},
+        {t:'全巻セットで買えば割引ありますか',buzz:120,risk:10,reply:'お目が高い。特別に話を付けよう'}],
+       reactions:[
+        {from:'ito',text:'第一巻読みました！ 続きをください！！'},
+        {from:'okubo',text:'……無料ほど高いものはない'},
+        {from:'godai',text:'配り方が上手いのう、弥太郎'}]},
+      {charId:'iwasaki',text:'藩の産物（砂糖・鰹節）の共同購入権を小口で販売開始。一口から参加でき、仲間を紹介すれば手数料も入る。二度おいしい仕組みじゃ',options:[
+        {t:'「二度おいしい」の二度目がだいたい怪しいです',buzz:190,risk:5,reply:'疑り深いのは結構。だが砂糖は本物ぞ'},
+        {t:'鰹節は普通に店で買います…',buzz:80,risk:0,reply:'店で買う者は客のまま。権利を持つ者が勝つんじゃ'},
+        {t:'紹介料が入るなら友達誘います！',buzz:170,risk:15,reply:'その意気やよし。土佐の仲間から声をかけてみよ'}],
+       reactions:[
+        {from:'hisamitsu',text:'藩の産物を勝手に小口で売るな、弥太郎'},
+        {from:'godai',text:'小口販売の発想自体は悪くない。紹介料が余計なだけだ'},
+        {from:'ryoma',text:'弥太郎の商いは目が離せんのう'}]},
+      {charId:'serizawa',text:'用心棒サブスク、始めました。月額制で壬生の商家の安全を守ります。未加入の店に何が起きるかは……保証しかねますな',options:[
+        {t:'それ商売じゃなくて脅しでは…',buzz:260,risk:15,reply:'脅し？ 人聞きの悪い。安心を売っているだけだ'},
+        {t:'月額いくらですか（震え声）',buzz:130,risk:5,reply:'店の規模による。今夜、相談に乗ってやる'},
+        {t:'近藤さん、この件ご存知ですか',buzz:200,risk:10,reply:'近藤には言うな。あいつは真面目すぎるんだ'}],
+       reactions:[
+        {from:'kondo',text:'芹沢殿、それは商売ではなく脅しでは…'},
+        {from:'nagakura',text:'鴨さん、また始まった'},
+        {from:'hijikata',text:'勝手に組の名前で商売をするな'}]},
+      {charId:'serizawa',text:'酒席『鴨の会』参加者募集。会費を払えば新選組の幹部と繋がれる特別な席だ。3人紹介すれば会費は無料になる',options:[
+        {t:'幹部と繋がれる席、だいたい幹部が来ないやつです',buzz:220,risk:10,reply:'俺が幹部だ。文句あるか'},
+        {t:'3人紹介すれば無料…聞いたことある仕組みです',buzz:180,risk:5,reply:'世の中そういうものだ。早く入った者が得をする'},
+        {t:'酒が飲めるなら行きます！',buzz:100,risk:10,reply:'酒好きは歓迎だ。今夜、壬生で待つ'}],
+       reactions:[
+        {from:'okita',text:'鴨さんのお酒の会、怖くて行けない…'},
+        {from:'kondo',text:'芹沢殿、紹介で無料というのはどういう仕組みで…'},
+        {from:'nagakura',text:'俺は紹介されても行かんぞ'}]},
+      {charId:'godai',text:'大阪相場で勝つ方法、限定セミナー開催。参加費5両、先着20名。残り枠わずかです（毎回そう言っていますが、今回は本当です）',options:[
+        {t:'「今回は本当」が一番本当じゃなさそうです',buzz:250,risk:5,reply:'はは、正直な告知でしょう。それでも人は集まるんです'},
+        {t:'5両…安くはないですね',buzz:70,risk:0,reply:'知識への投資を惜しむ者は、相場でも負けます'},
+        {t:'枠が埋まる前に申し込みます！',buzz:140,risk:10,reply:'決断の速さが勝負を分けます。お待ちしています'}],
+       reactions:[
+        {from:'okubo',text:'五代、その商法は大阪の信用を落とすぞ'},
+        {from:'iwasaki',text:'五代どん、枠の数え方が上手いのう'},
+        {from:'ito',text:'残りわずかと聞くと焦ります…！'}]},
+      {charId:'godai',text:'両替相場の極意をまとめた『士魂商才ノート』、発売しました。買った者だけが次の時代に残ります。買わなかった者のことは、知りません',options:[
+        {t:'極意ってだいたい当たり前のこと書いてありますよね',buzz:190,risk:5,reply:'当たり前を当たり前にやれる者が少ない。そこが極意です'},
+        {t:'煽り方が上手すぎて逆に買いたくなります',buzz:160,risk:5,reply:'正直な方ですね。では一冊どうぞ'},
+        {t:'勝海舟さんに中身を見てもらっていいですか',buzz:280,risk:10,reply:'……あの毒舌には、まだ見せないでください'}],
+       reactions:[
+        {from:'katsu',text:'五代、極意は売るもんじゃなく現場で盗むもんだ'},
+        {from:'iwasaki',text:'ノート商売か。元手がかからんのが上手い'},
+        {from:'okubo',text:'題名だけは認める'}]},
+      {charId:'manjiro',text:'3ヶ月でペリーと渡り合える英語力。ジョン・マンの英語教材、ついに完成しました。聞き流すだけで、口から英語が勝手に出てきます',options:[
+        {t:'万次郎さんの英語は命がけで覚えたはずでは…',buzz:270,risk:5,reply:'……まあ、教材は教材だ。近道もたまにはいい'},
+        {t:'聞き流すだけで本当に出てきますか',buzz:110,risk:5,reply:'出てくる。……気合も少し必要だがな'},
+        {t:'ペリー提督と渡り合いたいので買います！',buzz:150,risk:10,reply:'その意気だ。交渉は度胸と英語だ、ジョン・マン'}],
+       reactions:[
+        {from:'katsu',text:'万次郎、お前の英語は命がけで覚えたものだろう'},
+        {from:'ryoma',text:'聞き流すだけは嘘やろ、万次郎'},
+        {from:'okita',text:'ペリーと渡り合えるなら僕も欲しい…！'}]},
+      {charId:'manjiro',text:'英語ができれば給金3倍。アメリカ式の成功法則を伝授する『ジョン・マン塾』開講します。まずは無料体験から。体験だけでも人生変わります',options:[
+        {t:'「体験だけで人生変わる」は言いすぎでは',buzz:180,risk:5,reply:'変わった者が言うんだから間違いない。たぶんな'},
+        {t:'無料体験だけ受けていいですか',buzz:130,risk:5,reply:'もちろん。……体験の最後に大事な案内があるけどな'},
+        {t:'給金3倍の根拠を教えてください',buzz:220,risk:10,reply:'根拠は俺だ。漁師の子がここまで来たろう？'}],
+       reactions:[
+        {from:'shoin',text:'学問に近道なし。……だが体験は無料なのか'},
+        {from:'ito',text:'無料体験、申し込みました！'},
+        {from:'kido',text:'案内の方が本題なのでは、と日記に書いておく'}]},
+      {charId:'manjiro',text:'船乗り式・絶対に忘れない英単語帳ができました。遭難しても覚えられるメソッドです。143日無人島で生き延びた男が監修',options:[
+        {t:'遭難メソッドって何ですか…',buzz:200,risk:5,reply:'極限だと人間、覚えるもんだ。その極限を再現した'},
+        {t:'無人島の話を教材に転用するの上手いですね',buzz:150,risk:5,reply:'経験は全部、商売の種になるんだ'},
+        {t:'単語帳なら普通に欲しいです',buzz:90,risk:0,reply:'ありがとう。中身は真面目に作ったんだ、本当だぞ'}],
+       reactions:[
+        {from:'ikumatsu',text:'遭難メソッドって何…'},
+        {from:'katsu',text:'中身が真面目なのが一番たちが悪い'},
+        {from:'ryoma',text:'万次郎の話は面白いけど、教材は別腹ぜよ'}]},
+      {charId:'kiyokawa',text:'幕府の裏側を知る男が語る講演会『出し抜きの極意』、両国で開催。入場料は当日払い、再入場は不可。質問は受け付けません',options:[
+        {t:'質問不可の講演会、初めて聞きました',buzz:170,risk:5,reply:'極意とは聞くもの。疑う者は来なくてよい'},
+        {t:'出し抜かれる側の気持ちも聞きたいです',buzz:140,risk:5,reply:'出し抜かれる側は講演会など開けません。それが現実です'},
+        {t:'当日払いなら行ってみようかな…',buzz:100,risk:5,reply:'ふふ、当日券は少し割高ですがね'}],
+       reactions:[
+        {from:'ii',text:'出し抜きの極意…？ 何を出し抜く気だ'},
+        {from:'yamaoka',text:'清河、策は静かに巡らすものだ。講演会とはな'},
+        {from:'katsu',text:'質問不可は自信の表れか、逃げか。面白い男だ'}]}
+    ];
+    function seedShady(item, minsAgo, likes, rts){
+      var t=makeTweet(item.charId,'pokunai',item.text,Date.now()-minsAgo*MIN,{likes:likes,rts:rts,flag:'shady',options:item.options,
+        replies:item.reactions.slice(0,2).map(function(r,i){ return {from:r.from, text:r.text, at:Date.now()-(minsAgo-10-i*15)*MIN}; })});
+      tweets.push(t); return t;
+    }
+    seedShady(SHADY[1], 68, 5200, 890);
+    seedShady(SHADY[12], 155, 6800, 1040);
+    tweets.sort(function(a,b){ return b.at-a.at; });
+    renderFeed();
+
+    var shadyQueue=shuffle(SHADY.slice());
+    function shadyEvent(){
+      if(window.__snsSharedActive){ setTimeout(shadyEvent, 70000); return; }
+      if(!shadyQueue.length) shadyQueue=shuffle(SHADY.slice());
+      var item=shadyQueue.pop();
+      var t=makeTweet(item.charId,'pokunai',item.text,Date.now(),{likes:Math.floor(Math.random()*50), rts:Math.floor(Math.random()*10), flag:'shady', options:item.options});
+      tweets.unshift(t); insertLiveEl(t);
+      item.reactions.forEach(function(r, i){
+        setTimeout(function(){
+          addReplyTo(t, {from:r.from, text:r.text, at:Date.now()});
+          if(r.spread){ t.rts+=240+Math.floor(Math.random()*300); refreshCounts(t); }
+        }, 9000*(i+1)+Math.random()*6000);
+      });
+      setTimeout(shadyEvent, 50000+Math.random()*35000);
+    }
+    setTimeout(shadyEvent, 30000);
+    </script>
+
+    <script>
+    /* ================= koban shop & code redeem ================= */
+    /* 【購入リンク差し替え場所】Gumroadの商品URLが決まったら、ここの3つのURLだけを書き換えてください。
+       画面上の購入ボタンは自動でこのURLになります。 */
+    var SHOP_URLS = {
+      '300': 'https://shangsheng7.gumroad.com/l/survny',
+      '500': 'https://shangsheng7.gumroad.com/l/yaivvv',
+      '980': 'https://shangsheng7.gumroad.com/l/lwpaix'
+    };
+    /* 引き換えコード自体はページに載せず、照合用ハッシュのみ保持する（入力されたコードをハッシュ化して照合） */
+    var REDEEM_HASHES = {
+      'b9750b3dc49839af8c1e6c475748afe87cbd59d7c132c7d79818bc7cc8437a24': 350,
+      'a978b8f85e44a70a271e694b9c2182a707cb3b14f10ad14fb091896e13465755': 650,
+      '97699540371aa8892a1bf1e6fce098d731bf7a31ca65892dae6aab5234613939': 1500
+    };
+    function sha256Hex(text){
+      if(!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve(null);
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function(buf){
+        return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0'+b.toString(16)).slice(-2); }).join('');
+      });
+    }
+    var USED_CODES_KEY = 'bakumatsu_koban_used_codes';
+    function getUsedCodes(){
+      try{ var v=JSON.parse(localStorage.getItem(USED_CODES_KEY)||'[]'); return Array.isArray(v)? v:[]; }catch(e){ return []; }
+    }
+    function saveUsedCode(code){
+      var list=getUsedCodes();
+      if(list.indexOf(code)<0) list.push(code);
+      try{ localStorage.setItem(USED_CODES_KEY, JSON.stringify(list)); }catch(e){}
+    }
+    function syncShopUI(){
+      $$('[data-shop-pack]').forEach(function(a){
+        var key=a.getAttribute('data-shop-pack');
+        if(SHOP_URLS[key]) a.setAttribute('href', SHOP_URLS[key]);
+      });
+      var bal=$('#shopBal');
+      if(bal && typeof player!=='undefined') bal.textContent=player.koban.toLocaleString('ja-JP');
+    }
+    function openShop(){
+      syncShopUI();
+      var msg=$('#redeemMsg'); if(msg){ msg.textContent=''; msg.className='redeem-msg'; }
+      $('#shopBg').classList.add('open');
+      setTimeout(function(){ var inp=$('#redeemInput'); if(inp) inp.focus(); }, 120);
+    }
+    function closeShop(){ $('#shopBg').classList.remove('open'); }
+    var openBtn=$('#openShopBtn'); if(openBtn) openBtn.addEventListener('click', openShop);
+    var shopClose=$('#shopClose'); if(shopClose) shopClose.addEventListener('click', closeShop);
+    var shopBg=$('#shopBg'); if(shopBg) shopBg.addEventListener('click', function(ev){ if(ev.target===this) closeShop(); });
+    var freezeShopBtn=$('#freezeShopBtn'); if(freezeShopBtn) freezeShopBtn.addEventListener('click', openShop);
+    function doRedeem(){
+      var inp=$('#redeemInput'), msg=$('#redeemMsg');
+      if(!inp || !msg) return;
+      var code=inp.value.trim().toUpperCase().replace(/\s+/g,'');
+      function showErr(text){ msg.textContent=text; msg.className='redeem-msg err'; }
+      function showOk(text){ msg.textContent=text; msg.className='redeem-msg ok'; }
+      if(!code){ showErr('コードを入力してください。'); return; }
+      showOk('コードを確認しています…');
+      sha256Hex(code).then(function(hash){
+        if(!hash){ showErr('この環境ではコードを確認できませんでした。'); return; }
+        if(!Object.prototype.hasOwnProperty.call(REDEEM_HASHES, hash)){ showErr('そのコードは使えません。入力内容をご確認ください。'); return; }
+        if(getUsedCodes().indexOf(hash)>=0){ showErr('そのコードはすでに使用済みです。各コードは1回だけ使えます。'); return; }
+        var amount=REDEEM_HASHES[hash];
+        saveUsedCode(hash);
+        if(typeof player!=='undefined'){
+          player.koban+=amount;
+          if(typeof renderStatus==='function') renderStatus();
+          if(typeof refreshFreezeUI==='function') refreshFreezeUI();
+        }
+        syncShopUI();
+        inp.value='';
+        showOk('小判 '+amount.toLocaleString('ja-JP')+'枚を受け取りました！ 現在の残高は '+(typeof player!=='undefined'? player.koban.toLocaleString('ja-JP'):'')+'枚です。');
+        if(typeof toast==='function') toast('小判 '+amount.toLocaleString('ja-JP')+'枚を受け取りました');
+        if(typeof pushNotif==='function') pushNotif('info','コード引き換えで小判 '+amount.toLocaleString('ja-JP')+'枚を受け取りました', true);
+      });
+    }
+    var redeemBtn=$('#redeemBtn'); if(redeemBtn) redeemBtn.addEventListener('click', doRedeem);
+    var redeemInput=$('#redeemInput'); if(redeemInput) redeemInput.addEventListener('keydown', function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); doRedeem(); } });
+    syncShopUI();
+    /* keep shop balance in sync while the modal is open */
+    setInterval(function(){ if($('#shopBg').classList.contains('open')) syncShopUI(); }, 1500);
+    </script>
+
+    <script>
+    /* ================= SNS (Supabase shared timeline) ================= */
+    var SNS_AVATARS = ["🏯", "⚔️", "🌸", "🍡", "🎎", "🦊", "🐎", "🏹", "🍵", "🌙", "🔥", "⛩️"];
+    var SNS_NG_WORDS = ["ngword_example_1", "ngword_example_2"];
+    var SNS_UA_COLORS = ['#2e6f79','#b03a2e','#a87c22','#4a6fa5','#7a9e43','#9c4a63','#5d4a7a','#2e7d6b'];
+    var SNS_NOTIF_STYLE = {like:{bg:'#d6336c',ic:'heart'}, reply:{bg:'#b98a2f',ic:'reply'}, rt:{bg:'#1d9e75',ic:'rt'}, follow:{bg:'#2e6f79',ic:'users'}};
+    var snsUser = null, snsProfile = null, snsMode = "solo", snsSessionUid = null;
+    var snsMyLikes = {}, snsMyReposts = {}, snsMyBookmarks = {};
+    var snsFollowChars = {}, snsFollowUsers = {};
+    var snsProfileCache = {}, snsPostReg = {};
+    var snsList = {type:'home', posts:[], cursor:null, hasMore:false, tag:'', q:'', profKey:null, loading:false, loaded:false};
+    var snsProfList = null, snsProfKey = null, snsProfPinned = null, snsProfInfo = null;
+    var snsSearchPeople = [], snsPhotoFile = null, snsActionPost = null, snsReportPost = null, snsSelAvatar = "🏯";
+    var snsNotifItems = null;
+
+    function snsHasNG(t){ if(!t) return false; var low=String(t).toLowerCase(); return SNS_NG_WORDS.some(function(w){ return low.indexOf(w.toLowerCase())>=0; }); }
+    function snsCanWrite(){ return !!(snsUser && snsProfile); }
+    function snsStorageURL(path){ return SUPABASE_URL + "/storage/v1/object/public/post-images/" + path; }
+    function snsThumbPath(path){ return path ? path.replace(/\.jpg$/i, "_thumb.jpg") : null; }
+    function snsUUID(){ if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){ var r=Math.random()*16|0; return (c==="x"? r : (r&0x3|0x8)).toString(16); }); }
+    function snsUserColor(id){ var h=0, s=String(id||''); for(var i=0;i<s.length;i++) h=(h*31 + s.charCodeAt(i))>>>0; return SNS_UA_COLORS[h % SNS_UA_COLORS.length]; }
+    function snsCharByUsername(u){ for(var i=0;i<CHAR_IDS.length;i++){ if(CHARS[CHAR_IDS[i]].handle === '@'+u) return CHAR_IDS[i]; } return null; }
+    function snsRichText(text){
+      var h = esc(text || '');
+      var names = {};
+      Object.keys(snsProfileCache).forEach(function(id){ var n=snsProfileCache[id].display_name; if(n && !/\s/.test(n)) names[n]=id; });
+      if(snsProfile && snsProfile.display_name && !/\s/.test(snsProfile.display_name)) names[snsProfile.display_name]=snsProfile.id;
+      Object.keys(names).forEach(function(n){
+        h = h.split('@'+esc(n)).join('<span class="mention" data-mention="u:'+names[n]+'">@'+esc(n)+'</span>');
+      });
+      h = h.replace(/@([A-Za-z0-9_]+)/g, function(m, u){
+        var cid = snsCharByUsername(u);
+        return cid ? '<span class="mention" data-mention="c:'+cid+'">@'+u+'</span>' : m;
+      });
+      h = h.replace(/#([^\s#@<]+)/g, '<span class="tag sns-tag" data-tag="$1">#$1</span>');
+      return h;
+    }
+    function snsAdapt(row, stats){
+      var isChar = !!row.character_id;
+      var p = {
+        uuid: row.id, shared: true,
+        charId: isChar ? row.character_id : null,
+        authorProfileId: row.author_profile_id || null,
+        authorName: isChar ? (row.character_name || (CHARS[row.character_id] ? CHARS[row.character_id].name : '')) : (row.author_name || 'ユーザー'),
+        authorAvatar: isChar ? null : (row.author_avatar || '🏯'),
+        body: row.body || '',
+        img: row.image_path ? snsStorageURL(row.image_path) : (row.image_asset || null),
+        thumb: row.image_path ? snsStorageURL(snsThumbPath(row.image_path)) : (row.image_asset || null),
+        imagePath: row.image_path || null,
+        at: new Date(row.created_at).getTime() || Date.now(),
+        createdAt: row.created_at,
+        likes: row.like_count || 0,
+        reposts: (stats && stats[row.id]) ? (stats[row.id].repost_count || 0) : 0,
+        commentCount: row.comment_count || 0,
+        comments: [], commentsLoaded: false,
+        liked: !!snsMyLikes[row.id], rted: !!snsMyReposts[row.id], bmarked: !!snsMyBookmarks[row.id],
+        mine: !!(snsUser && row.author_profile_id === snsUser.id),
+        pinned: false
+      };
+      if(!isChar && row.author_profile_id) snsProfileCache[row.author_profile_id] = {display_name: p.authorName, avatar: p.authorAvatar};
+      snsPostReg[p.uuid] = p;
+      return p;
+    }
+    function snsFetchStats(ids){
+      if(!ids.length) return Promise.resolve({});
+      return Promise.resolve(sb.from("post_stats").select("post_id, repost_count").in("post_id", ids)).then(function(res){
+        var m = {}; ((res && res.data) || []).forEach(function(r){ m[r.post_id] = r; }); return m;
+      }).catch(function(){ return {}; });
+    }
+    function snsCount(q){
+      return Promise.resolve(q).then(function(r){ return (r && typeof r.count === 'number') ? r.count : 0; }).catch(function(){ return 0; });
+    }
+
+    /* ---------- bar / chrome ---------- */
+    function snsRenderBar(){
+      var bar = $('#sns-bar'); if(!bar) return;
+      if(!sb){ bar.hidden = true; return; }
+      bar.hidden = false;
+      if(!snsUser){
+        bar.innerHTML = '<span class="sns-mode-tag solo">ソロ</span><span class="sns-status">ソロモードで遊べます。ログインすると<b>みんなの共有タイムライン</b>が使えます。</span><button class="primary" id="sns-bar-login" type="button">ログイン / 登録</button>';
+        $('#sns-bar-login').addEventListener('click', snsOpenAuth);
+      } else if(window.__snsSharedActive){
+        bar.innerHTML = '<span class="sns-mode-tag">共有</span><span class="sns-status"><b>' + esc(snsProfile ? snsProfile.display_name : (snsUser.email || '')) + '</b> さん ・ みんなのタイムライン表示中</span>' +
+          (snsProfile ? '' : '<button id="sns-bar-prof" type="button">プロフィール設定</button>') + '<button id="sns-bar-logout" type="button">ログアウト</button>';
+        $('#sns-bar-logout').addEventListener('click', snsLogout);
+        var pf = $('#sns-bar-prof'); if(pf) pf.addEventListener('click', function(){ snsOpenProfileSetup(); });
+      } else {
+        bar.innerHTML = '<span class="sns-mode-tag solo">ソロ</span><span class="sns-status">共有タイムラインに接続できませんでした。ソロモードで表示しています。</span><button id="sns-bar-retry" type="button">再接続</button><button id="sns-bar-logout" type="button">ログアウト</button>';
+        $('#sns-bar-retry').addEventListener('click', function(){ snsBootShared(); });
+        $('#sns-bar-logout').addEventListener('click', snsLogout);
+      }
+    }
+    function snsSyncChrome(){
+      var comp = $('.compose'), footEl = $('.compose-foot'), row = $('#snsPhotoRow');
+      var fab = $('#fab'), nc = $('#navCompose');
+      if(!window.__snsSharedActive){
+        if(comp) comp.style.display = '';
+        if(footEl) footEl.style.display = '';
+        if(row) row.classList.remove('show');
+        if(fab) fab.style.display = '';
+        if(nc) nc.style.display = '';
+        return;
+      }
+      var showCompose = snsCanWrite() && (snsList.type === 'home' || snsList.type === 'following');
+      if(comp) comp.style.display = showCompose ? 'flex' : 'none';
+      if(footEl) footEl.style.display = showCompose ? 'flex' : 'none';
+      if(row) row.classList.toggle('show', showCompose);
+      if(fab) fab.style.display = snsCanWrite() ? '' : 'none';
+      if(nc) nc.style.display = snsCanWrite() ? '' : 'none';
+    }
+    function snsSyncMeCard(){
+      var av = $('#meCardAvatar'), nm = $('#meCardName'), hd = $('#meCardHandle'), cav = $('.compose .avatar');
+      if(window.__snsSharedActive && snsProfile){
+        if(av){ av.textContent = snsProfile.avatar || '🏯'; av.style.background = snsUserColor(snsUser.id); }
+        if(nm) nm.textContent = snsProfile.display_name;
+        if(hd) hd.textContent = snsUser.email || '';
+        if(cav){ cav.textContent = snsProfile.avatar || '🏯'; cav.style.background = snsUserColor(snsUser.id); }
+      } else {
+        if(av){ av.textContent = '旅'; av.style.background = 'var(--gold)'; }
+        if(nm) nm.textContent = 'あなた（幕末の旅人）';
+        if(hd) hd.textContent = '@bakumatsu_tabibito';
+        if(cav){ cav.textContent = '旅'; cav.style.background = 'var(--gold)'; }
+      }
+    }
+
+    /* ---------- feed lists ---------- */
+    function snsMakeList(type, opts){
+      return {type:type, posts:[], cursor:null, hasMore:false, tag:(opts && opts.tag) || '', q:(opts && opts.q) || '', profKey:(opts && opts.profKey) || null, loading:false, loaded:false};
+    }
+    function snsFetchRows(list){
+      if(list.type === 'bookmarks') return snsFetchBookmarkRows(list);
+      var q = sb.from('feed_posts').select('*').eq('app', APP_ID).order('created_at', {ascending:false}).limit(30);
+      if(list.cursor) q = q.lt('created_at', list.cursor);
+      if(list.type === 'following'){
+        var parts = [];
+        var cids = Object.keys(snsFollowChars); if(cids.length) parts.push('character_id.in.(' + cids.join(',') + ')');
+        var uids = Object.keys(snsFollowUsers); if(uids.length) parts.push('author_profile_id.in.(' + uids.join(',') + ')');
+        if(!parts.length) return Promise.resolve({rows:[], cursor:null, hasMore:false});
+        q = q.or(parts.join(','));
+      } else if(list.type === 'tag'){ q = q.ilike('body', '%#' + list.tag + '%'); }
+      else if(list.type === 'search'){ q = q.ilike('body', '%' + list.q + '%'); }
+      else if(list.type === 'profile'){
+        if(list.profKey.charAt(0) === 'c') q = q.eq('character_id', list.profKey.slice(2));
+        else q = q.eq('author_profile_id', list.profKey.slice(2));
+      }
+      return q.then(function(res){
+        if(res.error) throw res.error;
+        var rows = res.data || [];
+        return {rows:rows, cursor: rows.length ? rows[rows.length-1].created_at : list.cursor, hasMore: rows.length === 30};
+      });
+    }
+    function snsFetchBookmarkRows(list){
+      var q = sb.from('bookmarks').select('post_id, created_at').eq('user_id', snsUser.id).order('created_at', {ascending:false}).limit(30);
+      if(list.cursor) q = q.lt('created_at', list.cursor);
+      return q.then(function(res){
+        if(res.error) throw res.error;
+        var bms = res.data || [];
+        if(!bms.length) return {rows:[], cursor:list.cursor, hasMore:false};
+        var ids = bms.map(function(b){ return b.post_id; });
+        return sb.from('feed_posts').select('*').in('id', ids).then(function(r2){
+          if(r2.error) throw r2.error;
+          var byId = {}; (r2.data || []).forEach(function(r){ byId[r.id] = r; });
+          var rows = ids.map(function(id){ return byId[id]; }).filter(Boolean);
+          return {rows:rows, cursor:bms[bms.length-1].created_at, hasMore: bms.length === 30};
+        });
+      });
+    }
+    function snsLoadPage(list){
+      if(!sb || list.loading) return Promise.resolve(false);
+      if(list.loaded && !list.hasMore) return Promise.resolve(true);
+      list.loading = true;
+      return snsFetchRows(list).then(function(info){
+        return snsFetchStats(info.rows.map(function(r){ return r.id; })).then(function(stats){
+          var seen = {}; list.posts.forEach(function(p){ seen[p.uuid] = 1; });
+          info.rows.forEach(function(r){ if(!seen[r.id]) list.posts.push(snsAdapt(r, stats)); });
+          list.cursor = info.cursor; list.hasMore = info.hasMore;
+          list.loading = false; list.loaded = true;
+          return true;
+        });
+      }).catch(function(){ list.loading = false; return false; });
+    }
+    function snsSetList(type, opts){
+      snsList = snsMakeList(type, opts);
+      if(type === 'search') snsDoSearchPeople(snsList.q);
+      snsRenderHomeList();
+      snsLoadPage(snsList).then(function(){ snsRenderHomeList(); });
+    }
+    function snsRenderFeed(){
+      if(!window.__snsSharedActive) return;
+      var q = (typeof query === 'string') ? query.trim() : '';
+      if(q){
+        if(q.charAt(0) === '#'){ if(!(snsList.type === 'tag' && snsList.tag === q.slice(1))) snsSetList('tag', {tag:q.slice(1)}); else snsRenderHomeList(); }
+        else { if(!(snsList.type === 'search' && snsList.q === q)) snsSetList('search', {q:q}); else snsRenderHomeList(); }
+        return;
+      }
+      if(snsList.type === 'search' || snsList.type === 'tag' || snsList.type === 'bookmarks' || snsList.type === 'profile'){ snsSetList(feedTab === 'following' ? 'following' : 'home'); return; }
+      if(feedTab === 'following' && snsList.type !== 'following'){ snsSetList('following'); return; }
+      if(feedTab !== 'following' && snsList.type === 'following'){ snsSetList('home'); return; }
+      snsRenderHomeList();
+    }
+    function snsPersonRowHTML(item){
+      if(item.kind === 'char'){
+        var c = CHARS[item.id];
+        return '<div class="person"><img class="avatar" data-sprof="c:' + item.id + '" src="assets/avatars/' + item.id + '.jpg" alt="' + esc(c.name) + '" loading="lazy" /><div style="flex:1;min-width:0"><div class="tw-head"><span class="tw-name" data-sprof="c:' + item.id + '">' + esc(c.name) + '</span>' + (c.verified ? ICONS.check : '') + '<span class="faction">' + esc(c.faction) + '</span></div><div class="tw-handle">' + esc(c.handle) + '</div><div class="bio">' + esc(c.bio) + '</div></div>' + followBtnHTML(item.id) + '</div>';
+      }
+      var pr = snsProfileCache[item.id] || {};
+      return '<div class="person"><div class="avatar sns-uava" data-sprof="u:' + item.id + '" style="background:' + snsUserColor(item.id) + '">' + esc(pr.avatar || '🏯') + '</div><div style="flex:1;min-width:0"><div class="tw-head"><span class="tw-name" data-sprof="u:' + item.id + '">' + esc(pr.display_name || 'ユーザー') + '</span></div><div class="tw-handle">共有タイムラインの参加者</div></div>' + snsUserFollowBtnHTML(item.id) + '</div>';
+    }
+    function snsRenderHomeList(){
+      if(!window.__snsSharedActive) return;
+      var sub = $('#sns-subhead');
+      if(sub){
+        if(snsList.type === 'tag'){ sub.hidden = false; sub.innerHTML = '<button class="sns-back" data-sns-back type="button">← 戻る</button><div><div class="sh-title">#' + esc(snsList.tag) + '</div><div class="sh-sub">同じタグのつぶやき</div></div>'; }
+        else if(snsList.type === 'bookmarks'){ sub.hidden = false; sub.innerHTML = '<button class="sns-back" data-sns-back type="button">← 戻る</button><div><div class="sh-title">ブックマーク</div><div class="sh-sub">保存したつぶやき（自分だけが見られます）</div></div>'; }
+        else if(snsList.type === 'search'){ sub.hidden = false; sub.innerHTML = '<button class="sns-back" data-sns-back type="button">← 戻る</button><div><div class="sh-title">「' + esc(snsList.q) + '」の検索結果</div><div class="sh-sub">人物とつぶやき</div></div>'; }
+        else sub.hidden = true;
+      }
+      snsSyncChrome();
+      feedEl.innerHTML = '';
+      if(snsList.type === 'search' && snsSearchPeople.length){
+        var sec = document.createElement('div');
+        sec.innerHTML = '<div class="sns-section-label">人物</div>' + snsSearchPeople.map(snsPersonRowHTML).join('') + '<div class="sns-section-label">つぶやき</div>';
+        feedEl.appendChild(sec);
+      }
+      snsList.posts.forEach(function(p){ feedEl.appendChild(snsTweetEl(p)); });
+      if(snsList.hasMore){
+        var b = document.createElement('button');
+        b.className = 'sns-more'; b.id = 'snsMoreBtn'; b.type = 'button'; b.textContent = 'もっと見る';
+        feedEl.appendChild(b);
+      }
+      var emptyEl = $('#feedEmpty');
+      if(snsList.posts.length || (snsList.type === 'search' && snsSearchPeople.length)){ emptyEl.style.display = 'none'; }
+      else {
+        emptyEl.style.display = 'block';
+        if(!snsList.loaded) emptyEl.innerHTML = '読み込み中…';
+        else if(snsList.type === 'following') emptyEl.innerHTML = 'フォロー中の人のつぶやきはまだありません。<br />人物一覧や「おすすめの人物」からフォローすると、ここに流れます。';
+        else if(snsList.type === 'tag') emptyEl.innerHTML = 'このタグのつぶやきはまだありません。';
+        else if(snsList.type === 'bookmarks') emptyEl.innerHTML = 'ブックマークしたつぶやきはまだありません。<br />投稿のブックマークボタンで保存できます。';
+        else if(snsList.type === 'search') emptyEl.innerHTML = '「' + esc(snsList.q) + '」に合うつぶやきはまだありません。';
+        else emptyEl.innerHTML = 'まだ投稿がありません。最初のつぶやきを投稿してみましょう。';
+      }
+    }
+
+    /* ---------- shared post cards ---------- */
+    function snsTweetEl(p){
+      var el = document.createElement('article');
+      el.className = 'tweet'; el.setAttribute('data-stid', p.uuid);
+      var isChar = !!p.charId;
+      var c = isChar ? CHARS[p.charId] : null;
+      var profKey = isChar ? 'c:' + p.charId : 'u:' + p.authorProfileId;
+      var avHtml, nameHtml, handleHtml = '';
+      if(isChar){
+        avHtml = '<img class="avatar" data-sprof="' + profKey + '" src="assets/avatars/' + p.charId + '.jpg" alt="' + esc(c ? c.name : p.authorName) + '" loading="lazy" />';
+        nameHtml = esc(c ? c.name : p.authorName) + ((c && c.verified) ? ICONS.check : '');
+        handleHtml = '<span class="tw-handle">' + esc(c ? c.handle : '') + '</span>';
+      } else {
+        avHtml = '<div class="avatar sns-uava" data-sprof="' + profKey + '" style="background:' + snsUserColor(p.authorProfileId) + '" title="' + esc(p.authorName) + '">' + esc(p.authorAvatar || '🏯') + '</div>';
+        nameHtml = esc(p.authorName);
+      }
+      var imgHtml = p.thumb ? '<img class="sns-post-img" data-sact="photo" src="' + esc(p.thumb) + '" alt="投稿写真" loading="lazy" />' : '';
+      el.innerHTML =
+        avHtml +
+        '<div class="tw-body">' +
+          (p.pinned ? '<div class="sns-pin-label">固定されたつぶやき</div>' : '') +
+          '<div class="tw-head"><span class="tw-name" data-sprof="' + profKey + '">' + nameHtml + '</span>' + handleHtml +
+          '<span class="tw-time" data-ts="' + p.at + '">' + relTime(p.at) + '</span>' +
+          '<button class="sns-menu-btn" data-sact="menu" type="button" aria-label="投稿の操作">⋯</button></div>' +
+          '<div class="tw-text">' + snsRichText(p.body) + '</div>' +
+          imgHtml +
+          '<div class="tw-actions">' +
+            '<button class="act" data-sact="reply" type="button" aria-label="返信">' + ICONS.reply + '<span class="cnt-reply">' + (p.commentCount || '') + '</span></button>' +
+            '<button class="act' + (p.rted ? ' rted' : '') + '" data-sact="rt" type="button" aria-label="リポスト">' + ICONS.rt + '<span class="cnt-rt">' + fmt(p.reposts) + '</span></button>' +
+            '<button class="act like' + (p.liked ? ' liked' : '') + '" data-sact="like" type="button" aria-label="いいね">' + ICONS.heart + '<span class="cnt-like">' + fmt(p.likes) + '</span></button>' +
+            '<button class="act' + (p.bmarked ? ' bmarked' : '') + '" data-sact="bm" type="button" aria-label="ブックマーク">' + ICONS.bookmark + '</button>' +
+          '</div>' +
+          '<div class="thread"><div class="thread-label">返信</div><div class="thread-list"></div>' +
+          (snsCanWrite()
+            ? '<div class="sns-reply-form"><textarea rows="1" maxlength="500" placeholder="返信を書く" aria-label="返信を書く"></textarea><button data-sact="sendcomment" type="button">返信</button></div>'
+            : '<button class="opt-btn" data-sact="needwrite" type="button">コメントするにはプロフィール設定が必要です</button>') +
+          '</div>' +
+        '</div>';
+      return el;
+    }
+    function snsReplyHTML(r){
+      var av, name, handle = '', profKey;
+      if(r.kind === 'char'){
+        var c = CHARS[r.charId] || {};
+        profKey = 'c:' + r.charId;
+        av = '<img class="avatar sm" data-sprof="' + profKey + '" src="assets/avatars/' + r.charId + '.jpg" alt="' + esc(c.name || '') + '" loading="lazy" />';
+        name = esc(c.name || r.charId);
+        handle = '<span class="tw-handle">' + esc(c.handle || '') + '</span>';
+      } else {
+        profKey = 'u:' + r.profileId;
+        av = '<div class="avatar sm sns-uava" data-sprof="' + profKey + '" style="background:' + snsUserColor(r.profileId) + '">' + esc(r.avatar || '🏯') + '</div>';
+        name = esc(r.name || 'ユーザー');
+      }
+      return '<div class="reply">' + av + '<div class="tw-body"><div class="tw-head"><span class="tw-name" data-sprof="' + profKey + '">' + name + '</span>' + handle + '<span class="tw-time" data-ts="' + r.at + '">' + relTime(r.at) + '</span></div><div class="tw-text">' + snsRichText(r.text) + '</div></div></div>';
+    }
+    function snsRenderThread(p, card){
+      var list = card.querySelector('.thread-list');
+      if(list) list.innerHTML = p.comments.map(snsReplyHTML).join('') || '<div style="font-size:13px;color:var(--muted);padding:4px 0">まだ返信はありません</div>';
+    }
+    function snsRefreshCardCounts(p, card){
+      if(!card) return;
+      var lk = card.querySelector('.cnt-like'); if(lk) lk.textContent = fmt(p.likes);
+      var rt = card.querySelector('.cnt-rt'); if(rt) rt.textContent = fmt(p.reposts);
+      var rp = card.querySelector('.cnt-reply'); if(rp) rp.textContent = p.commentCount || '';
+      var lb = card.querySelector('[data-sact="like"]'); if(lb) lb.classList.toggle('liked', p.liked);
+      var rb = card.querySelector('[data-sact="rt"]'); if(rb) rb.classList.toggle('rted', p.rted);
+      var bb = card.querySelector('[data-sact="bm"]'); if(bb) bb.classList.toggle('bmarked', p.bmarked);
+    }
+    function snsLoadComments(p){
+      if(!sb || p.commentsLoaded) return Promise.resolve();
+      return sb.from('comments').select('*').eq('post_id', p.uuid).order('created_at', {ascending:true}).then(function(res){
+        if(res.error) throw res.error;
+        var rows = res.data || [];
+        var ids = [];
+        rows.forEach(function(r){ if(r.author_profile_id && !snsProfileCache[r.author_profile_id] && ids.indexOf(r.author_profile_id) < 0) ids.push(r.author_profile_id); });
+        var pq = ids.length ? sb.from('profiles').select('id, display_name, avatar').in('id', ids) : Promise.resolve({data:[]});
+        return Promise.resolve(pq).then(function(pres){
+          ((pres && pres.data) || []).forEach(function(pr){ snsProfileCache[pr.id] = {display_name: pr.display_name, avatar: pr.avatar}; });
+          p.comments = rows.map(function(r){
+            if(r.character_id) return {kind:'char', charId:r.character_id, text:r.body, at:new Date(r.created_at).getTime()};
+            var pr = snsProfileCache[r.author_profile_id] || {};
+            return {kind:'user', profileId:r.author_profile_id, name:pr.display_name || 'ユーザー', avatar:pr.avatar || '🏯', text:r.body, at:new Date(r.created_at).getTime()};
+          });
+          p.commentCount = p.comments.length;
+          p.commentsLoaded = true;
+        });
+      }).catch(function(){ toast('コメントの取得に失敗しました'); });
+    }
+    </script>
+
+    <script>
+    /* ================= SNS interactions ================= */
+    function snsRequireWrite(){
+      if(!snsUser){ snsOpenAuth(); return false; }
+      if(!snsProfile){ toast('プロフィール設定が必要です'); snsOpenProfileSetup(); return false; }
+      return true;
+    }
+    function snsToggleThread(p, card){
+      var th = card.querySelector('.thread'); if(!th) return;
+      var opening = !th.classList.contains('open');
+      th.classList.toggle('open', opening);
+      if(opening){
+        if(!p.commentsLoaded){
+          var list = card.querySelector('.thread-list');
+          if(list) list.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:4px 0">読み込み中…</div>';
+          snsLoadComments(p).then(function(){ snsRenderThread(p, card); snsRefreshCardCounts(p, card); });
+        } else snsRenderThread(p, card);
+      }
+    }
+    function snsToggleLike(p, card){
+      if(!snsRequireWrite()) return;
+      var on = !p.liked;
+      p.liked = on; p.likes += on ? 1 : -1;
+      if(on) snsMyLikes[p.uuid] = 1; else delete snsMyLikes[p.uuid];
+      snsRefreshCardCounts(p, card);
+      var lb = card ? card.querySelector('[data-sact="like"]') : null;
+      if(lb && on){ lb.classList.remove('pop'); void lb.offsetWidth; lb.classList.add('pop'); }
+      var req = on ? sb.from('likes').insert({post_id:p.uuid, user_id:snsUser.id})
+                   : sb.from('likes').delete().eq('post_id', p.uuid).eq('user_id', snsUser.id);
+      Promise.resolve(req).then(function(res){
+        if(res && res.error){ p.liked = !on; p.likes += on ? -1 : 1; if(on) delete snsMyLikes[p.uuid]; else snsMyLikes[p.uuid] = 1; snsRefreshCardCounts(p, card); toast('いいねに失敗しました'); }
+      }).catch(function(){ p.liked = !on; p.likes += on ? -1 : 1; snsRefreshCardCounts(p, card); });
+    }
+    function snsToggleRT(p, card){
+      if(!snsRequireWrite()) return;
+      var on = !p.rted;
+      p.rted = on; p.reposts += on ? 1 : -1;
+      if(on) snsMyReposts[p.uuid] = 1; else delete snsMyReposts[p.uuid];
+      snsRefreshCardCounts(p, card);
+      var req = on ? sb.from('reposts').insert({post_id:p.uuid, user_id:snsUser.id})
+                   : sb.from('reposts').delete().eq('post_id', p.uuid).eq('user_id', snsUser.id);
+      Promise.resolve(req).then(function(res){
+        if(res && res.error){ p.rted = !on; p.reposts += on ? -1 : 1; if(on) delete snsMyReposts[p.uuid]; else snsMyReposts[p.uuid] = 1; snsRefreshCardCounts(p, card); toast('リポストに失敗しました'); }
+      }).catch(function(){ p.rted = !on; p.reposts += on ? -1 : 1; snsRefreshCardCounts(p, card); });
+    }
+    function snsToggleBM(p, card){
+      if(!snsRequireWrite()) return;
+      var on = !p.bmarked;
+      p.bmarked = on;
+      if(on) snsMyBookmarks[p.uuid] = 1; else delete snsMyBookmarks[p.uuid];
+      snsRefreshCardCounts(p, card);
+      toast(on ? 'ブックマークしました' : 'ブックマークを外しました');
+      var req = on ? sb.from('bookmarks').insert({post_id:p.uuid, user_id:snsUser.id})
+                   : sb.from('bookmarks').delete().eq('post_id', p.uuid).eq('user_id', snsUser.id);
+      Promise.resolve(req).then(function(res){
+        if(res && res.error){
+          p.bmarked = !on; if(on) delete snsMyBookmarks[p.uuid]; else snsMyBookmarks[p.uuid] = 1;
+          snsRefreshCardCounts(p, card); toast('ブックマークに失敗しました'); return;
+        }
+        if(!on && snsList.type === 'bookmarks'){ snsList.posts = snsList.posts.filter(function(x){ return x.uuid !== p.uuid; }); snsRenderHomeList(); }
+      }).catch(function(){ p.bmarked = !on; snsRefreshCardCounts(p, card); });
+    }
+    function snsSendCommentFrom(p, card){
+      if(!snsRequireWrite()) return;
+      var ta = card.querySelector('.sns-reply-form textarea');
+      var v = ta ? ta.value.trim() : '';
+      if(!v) return;
+      if(snsHasNG(v)){ toast('その表現は使えません。内容を変えてください'); return; }
+      sb.from('comments').insert({post_id:p.uuid, author_profile_id:snsUser.id, body:v}).then(function(res){
+        if(res.error){ toast('コメントの送信に失敗しました'); return; }
+        if(ta) ta.value = '';
+        p.commentsLoaded = false;
+        snsLoadComments(p).then(function(){ snsRenderThread(p, card); snsRefreshCardCounts(p, card); });
+      }).catch(function(){ toast('コメントの送信に失敗しました'); });
+    }
+
+    /* ---------- compose (shared) ---------- */
+    function snsResize(file, maxEdge, quality){
+      return new Promise(function(resolve, reject){
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function(){
+          var scale = Math.min(1, maxEdge / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+          var w = Math.max(1, Math.round((img.naturalWidth || 1) * scale)), h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          cv.toBlob(function(b){ if(b) resolve(b); else reject(new Error('encode')); }, 'image/jpeg', quality);
+        };
+        img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('load')); };
+        img.src = url;
+      });
+    }
+    function snsClearPhoto(){
+      snsPhotoFile = null;
+      var inp = $('#snsPhotoInput'); if(inp) inp.value = '';
+      var th = $('#snsPhotoThumb'); if(th){ th.hidden = true; th.removeAttribute('src'); }
+      var nm = $('#snsPhotoName'); if(nm) nm.textContent = '';
+      var cl = $('#snsPhotoClear'); if(cl) cl.hidden = true;
+      composeEl.dispatchEvent(new Event('input'));
+    }
+    function snsSubmitCompose(){
+      if(!snsCanWrite()){ snsOpenProfileSetup(); return; }
+      if(typeof isFrozen === 'function' && isFrozen()){ toast('アカウント凍結中です。解除までお待ちください'); return; }
+      var text = composeEl.value.trim();
+      if(!text && !snsPhotoFile) return;
+      if(snsHasNG(text)){ toast('その表現は使えません。内容を変えてください'); return; }
+      postBtn.disabled = true;
+      var imagePath = null;
+      var chain = Promise.resolve();
+      if(snsPhotoFile){
+        var base = snsUser.id + '/' + snsUUID();
+        imagePath = base + '.jpg';
+        var file = snsPhotoFile;
+        chain = Promise.all([snsResize(file, 1600, 0.82), snsResize(file, 640, 0.75)]).then(function(blobs){
+          return sb.storage.from('post-images').upload(imagePath, blobs[0], {contentType:'image/jpeg'}).then(function(r1){
+            if(r1.error) throw r1.error;
+            return sb.storage.from('post-images').upload(snsThumbPath(imagePath), blobs[1], {contentType:'image/jpeg'});
+          }).then(function(r2){ if(r2.error) throw r2.error; });
+        });
+      }
+      chain.then(function(){
+        return sb.from('posts').insert({app:APP_ID, author_profile_id:snsUser.id, body:text, image_path:imagePath}).select().single();
+      }).then(function(res){
+        if(res.error) throw res.error;
+        var row = res.data;
+        row.author_name = snsProfile.display_name; row.author_avatar = snsProfile.avatar;
+        row.like_count = 0; row.comment_count = 0;
+        var p = snsAdapt(row, {});
+        composeEl.value = '';
+        snsClearPhoto();
+        postBtn.disabled = true;
+        if(snsList.type === 'home'){ snsList.posts.unshift(p); }
+        snsRenderHomeList();
+        window.scrollTo({top:0, behavior:'smooth'});
+        toast('投稿しました');
+      }).catch(function(){
+        if(imagePath){ try{ sb.storage.from('post-images').remove([imagePath, snsThumbPath(imagePath)]); }catch(e){} }
+        postBtn.disabled = false;
+        toast('投稿に失敗しました。写真なしのテキスト投稿も試せます');
+      });
+    }
+
+    /* ---------- actions / delete / pin / report ---------- */
+    function snsCloseModals(){ $$('.modal-bg').forEach(function(m){ if(m.id.indexOf('sns') === 0) m.classList.remove('open'); }); }
+    function snsOpenActions(p){
+      snsActionPost = p;
+      $('#sns-act-delete').hidden = !(snsUser && p.authorProfileId === snsUser.id);
+      var pinBtn = $('#sns-act-pin');
+      if(snsUser && p.authorProfileId === snsUser.id){
+        pinBtn.hidden = false;
+        pinBtn.textContent = (snsProfile && snsProfile.pinned_post_id === p.uuid) ? '固定を外す' : 'プロフィールに固定する';
+      } else pinBtn.hidden = true;
+      $('#snsActBg').classList.add('open');
+    }
+    function snsDeletePost(p){
+      if(!sb || !snsUser || p.authorProfileId !== snsUser.id) return;
+      sb.from('posts').delete().eq('id', p.uuid).then(function(res){
+        if(res.error){ toast('削除に失敗しました'); return; }
+        if(p.imagePath){ try{ sb.storage.from('post-images').remove([p.imagePath, snsThumbPath(p.imagePath)]); }catch(e){} }
+        snsList.posts = snsList.posts.filter(function(x){ return x.uuid !== p.uuid; });
+        if(snsProfList) snsProfList.posts = snsProfList.posts.filter(function(x){ return x.uuid !== p.uuid; });
+        if(snsProfPinned && snsProfPinned.uuid === p.uuid) snsProfPinned = null;
+        delete snsPostReg[p.uuid];
+        snsCloseModals();
+        if(currentView === 'profile') snsRenderProfilePosts(); else snsRenderHomeList();
+        toast('投稿を削除しました');
+      }).catch(function(){ toast('削除に失敗しました'); });
+    }
+    function snsTogglePin(p){
+      if(!snsProfile) return;
+      var unpin = snsProfile.pinned_post_id === p.uuid;
+      var val = unpin ? null : p.uuid;
+      sb.from('profiles').update({pinned_post_id: val}).eq('id', snsUser.id).then(function(res){
+        if(res.error){ toast('固定の変更に失敗しました'); return; }
+        snsProfile.pinned_post_id = val;
+        snsCloseModals();
+        toast(unpin ? '固定を外しました' : 'プロフィールに固定しました');
+        if(currentView === 'profile' && snsProfKey === 'u:' + snsUser.id) snsOpenProfile(snsProfKey);
+      }).catch(function(){ toast('固定の変更に失敗しました'); });
+    }
+    function snsOpenReport(p){
+      if(!snsRequireWrite()) return;
+      snsReportPost = p;
+      var m = $('#sns-report-msg'); if(m) m.textContent = '';
+      var d = $('#sns-report-detail'); if(d) d.value = '';
+      $('#snsReportBg').classList.add('open');
+    }
+    function snsSubmitReport(reason){
+      var p = snsReportPost; if(!p || !snsCanWrite()) return;
+      var detail = $('#sns-report-detail').value.trim();
+      sb.from('reports').insert({post_id:p.uuid, reporter_id:snsUser.id, reason:reason, detail: detail || null}).then(function(res){
+        var m = $('#sns-report-msg');
+        if(res.error){
+          if(m){ m.textContent = (res.error.code === '23505') ? 'この投稿はすでに通報済みです' : '通報の送信に失敗しました'; m.className = 'sns-form-msg err'; }
+          return;
+        }
+        snsCloseModals(); toast('通報を受け付けました');
+      }).catch(function(){ var m = $('#sns-report-msg'); if(m){ m.textContent = '通報の送信に失敗しました'; m.className = 'sns-form-msg err'; } });
+    }
+    function snsOpenFullPhoto(p){
+      if(!p.img) return;
+      $('#sns-full-img').src = p.img;
+      $('#snsFullBg').classList.add('open');
+    }
+
+    /* ---------- follows ---------- */
+    function snsUserFollowBtnHTML(profileId){
+      if(snsUser && profileId === snsUser.id) return '';
+      var on = !!snsFollowUsers[profileId];
+      return '<button class="follow-btn ' + (on ? 'on' : 'off') + '" data-sfollow="u:' + profileId + '" type="button">' + (on ? 'フォロー中' : 'フォローする') + '</button>';
+    }
+    function snsToggleUserFollow(profileId){
+      if(!snsRequireWrite()) return;
+      if(profileId === snsUser.id) return;
+      var on = !snsFollowUsers[profileId];
+      if(on) snsFollowUsers[profileId] = 1; else delete snsFollowUsers[profileId];
+      $$('[data-sfollow="u:' + profileId + '"]').forEach(function(b){ b.className = 'follow-btn ' + (on ? 'on' : 'off'); b.textContent = on ? 'フォロー中' : 'フォローする'; });
+      if(snsProfInfo && snsProfInfo.profileId === profileId){ snsProfInfo.followers = Math.max(0, (snsProfInfo.followers || 0) + (on ? 1 : -1)); snsRenderProfileHead(snsProfInfo); }
+      var req = on ? sb.from('follows').insert({follower_id:snsUser.id, followee_profile_id:profileId})
+                   : sb.from('follows').delete().eq('follower_id', snsUser.id).eq('followee_profile_id', profileId);
+      Promise.resolve(req).then(function(res){
+        if(res && res.error){
+          if(on) delete snsFollowUsers[profileId]; else snsFollowUsers[profileId] = 1;
+          $$('[data-sfollow="u:' + profileId + '"]').forEach(function(b){ b.className = 'follow-btn ' + (!on ? 'on' : 'off'); b.textContent = !on ? 'フォロー中' : 'フォローする'; });
+          toast('フォローの変更に失敗しました');
+        }
+      }).catch(function(){ toast('フォローの変更に失敗しました'); });
+    }
+    function snsPersistCharFollow(id){
+      if(!window.__snsSharedActive || !snsUser) return;
+      var on = !!followed[id];
+      if(on) snsFollowChars[id] = 1; else delete snsFollowChars[id];
+      var req = on ? sb.from('follows').insert({follower_id:snsUser.id, followee_character_id:id})
+                   : sb.from('follows').delete().eq('follower_id', snsUser.id).eq('followee_character_id', id);
+      Promise.resolve(req).then(function(res){
+        if(res && res.error){
+          followed[id] = !on;
+          if(on) delete snsFollowChars[id]; else snsFollowChars[id] = 1;
+          renderPeople(); renderSuggest();
+          toast('フォローの変更に失敗しました'); return;
+        }
+        if(feedTab === 'following' && snsList.type === 'following') snsSetList('following');
+        if(snsProfInfo && snsProfInfo.charId === id){ snsProfInfo.followers = Math.max(0, (snsProfInfo.followers || 0) + (on ? 1 : -1)); snsRenderProfileHead(snsProfInfo); }
+      }).catch(function(){});
+    }
+
+    /* ---------- search ---------- */
+    function snsDoSearchPeople(q){
+      snsSearchPeople = [];
+      var ql = q.toLowerCase();
+      CHAR_IDS.forEach(function(id){
+        var c = CHARS[id];
+        if(c.name.toLowerCase().indexOf(ql) >= 0 || c.handle.toLowerCase().indexOf(ql) >= 0) snsSearchPeople.push({kind:'char', id:id});
+      });
+      if(!sb) return;
+      sb.from('profiles').select('id, display_name, avatar').ilike('display_name', '%' + q + '%').limit(10).then(function(res){
+        if(snsList.type !== 'search' || snsList.q !== q) return;
+        ((res && res.data) || []).forEach(function(pr){
+          snsProfileCache[pr.id] = {display_name: pr.display_name, avatar: pr.avatar};
+          snsSearchPeople.push({kind:'user', id: pr.id});
+        });
+        snsRenderHomeList();
+      }).catch(function(){});
+    }
+    function snsOpenTag(tag){
+      query = '';
+      var si = $('#searchInput'); if(si) si.value = '';
+      showView('home');
+      snsSetList('tag', {tag:tag});
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    /* ---------- profile view ---------- */
+    function snsOpenProfile(key){
+      if(!key) return;
+      if(!window.__snsSharedActive){ if(key.charAt(0) === 'c') openProfile(key.slice(2)); return; }
+      snsProfKey = key;
+      snsProfList = snsMakeList('profile', {profKey:key});
+      snsProfPinned = null; snsProfInfo = null;
+      ['home','people','notifs','trends','profile'].forEach(function(x){ $('#view-' + x).style.display = x === 'profile' ? 'block' : 'none'; });
+      $('#kindTabs').style.display = 'none';
+      $$('[data-view]').forEach(function(b){ b.classList.remove('active'); });
+      currentView = 'profile';
+      window.scrollTo({top:0});
+      $('#snsProfileBody').innerHTML = '<div class="empty">読み込み中…</div>';
+      $('#snsProfilePosts').innerHTML = '';
+      var isChar = key.charAt(0) === 'c';
+      var id = key.slice(2);
+      var info = {key:key, isChar:isChar, followers:0, following:0, postCount:0};
+      var jobs = [];
+      if(isChar){
+        var c = CHARS[id] || {};
+        info.charId = id; info.name = c.name || id; info.sub = c.handle || ''; info.bio = c.bio || ''; info.faction = c.faction || ''; info.verified = !!c.verified;
+        jobs.push(snsCount(sb.from('follows').select('*', {count:'exact', head:true}).eq('followee_character_id', id)).then(function(n){ info.followers = n; }));
+        jobs.push(snsCount(sb.from('feed_posts').select('id', {count:'exact', head:true}).eq('app', APP_ID).eq('character_id', id)).then(function(n){ info.postCount = n; }));
+      } else {
+        info.profileId = id; info.isMe = !!(snsUser && id === snsUser.id);
+        var profP = sb.from('profiles').select('id, display_name, avatar, pinned_post_id').eq('id', id).maybeSingle().then(function(r){
+          var d = (r && r.data) || {};
+          if(d.display_name) snsProfileCache[id] = {display_name:d.display_name, avatar:d.avatar};
+          return d;
+        }).catch(function(){ return {}; });
+        jobs.push(Promise.resolve(profP).then(function(d){ info.name = d.display_name || 'ユーザー'; info.avatar = d.avatar || '🏯'; info.pinnedId = d.pinned_post_id || null; }));
+        jobs.push(snsCount(sb.from('follows').select('*', {count:'exact', head:true}).eq('followee_profile_id', id)).then(function(n){ info.followers = n; }));
+        jobs.push(snsCount(sb.from('follows').select('*', {count:'exact', head:true}).eq('follower_id', id)).then(function(n){ info.following = n; }));
+        jobs.push(snsCount(sb.from('feed_posts').select('id', {count:'exact', head:true}).eq('app', APP_ID).eq('author_profile_id', id)).then(function(n){ info.postCount = n; }));
+      }
+      Promise.all(jobs).then(function(){
+        if(snsProfKey !== key) return;
+        snsProfInfo = info;
+        snsRenderProfileHead(info);
+        if(info.pinnedId){
+          sb.from('feed_posts').select('*').eq('id', info.pinnedId).maybeSingle().then(function(r){
+            if(r && r.data){
+              snsFetchStats([r.data.id]).then(function(sm){
+                var pp = snsAdapt(r.data, sm); pp.pinned = true; snsProfPinned = pp;
+                if(snsProfKey === key) snsRenderProfilePosts();
+              });
+            }
+          }).catch(function(){});
+        }
+        snsLoadPage(snsProfList).then(function(){ if(snsProfKey === key) snsRenderProfilePosts(); });
+        snsRenderProfilePosts();
+      });
+    }
+    function snsRenderProfileHead(info){
+      var avHtml = info.isChar
+        ? '<img class="avatar lg" src="assets/avatars/' + info.charId + '.jpg" alt="' + esc(info.name) + '" />'
+        : '<div class="avatar lg sns-uava" style="background:' + snsUserColor(info.profileId) + '">' + esc(info.avatar || '🏯') + '</div>';
+      var followBtn = '';
+      if(info.isChar) followBtn = followBtnHTML(info.charId);
+      else if(info.isMe) followBtn = '<button class="follow-btn on" id="snsEditProfileBtn" type="button">プロフィールを編集</button>';
+      else followBtn = snsUserFollowBtnHTML(info.profileId);
+      var stats = '<span><b>' + fmt(info.postCount || 0) + '</b> 投稿</span><span><b>' + fmt(info.followers || 0) + '</b> フォロワー</span>' +
+        (info.isChar ? '' : '<span><b>' + fmt(info.following || 0) + '</b> フォロー中</span>');
+      $('#snsProfileBody').innerHTML =
+        '<div class="sns-prof-head"><div style="display:flex;gap:14px;align-items:center">' + avHtml +
+        '<div><div style="font-size:20px;font-weight:800" class="mincho">' + esc(info.name) + (info.verified ? ' ' + ICONS.check : '') + '</div>' +
+        '<div style="color:var(--muted);font-size:13.5px">' + esc(info.sub || '') + '</div>' +
+        (info.faction ? '<span class="faction">' + esc(info.faction) + '</span>' : '') + '</div></div>' +
+        (info.bio ? '<div style="font-size:14.5px;line-height:1.7;margin-top:8px">' + esc(info.bio) + '</div>' : '') +
+        '<div style="display:flex;gap:18px;margin:14px 0 4px;font-size:13.5px;color:var(--muted);flex-wrap:wrap">' + stats + '</div>' +
+        '<div class="sns-prof-actions">' + followBtn + '</div></div>';
+    }
+    function snsRenderProfilePosts(){
+      var box = $('#snsProfilePosts'); if(!box) return;
+      box.innerHTML = '';
+      var any = false;
+      if(snsProfPinned){ box.appendChild(snsTweetEl(snsProfPinned)); any = true; }
+      if(snsProfList){
+        snsProfList.posts.forEach(function(p){
+          if(snsProfPinned && p.uuid === snsProfPinned.uuid) return;
+          box.appendChild(snsTweetEl(p)); any = true;
+        });
+        if(snsProfList.hasMore){
+          var b = document.createElement('button');
+          b.className = 'sns-more'; b.id = 'snsProfMoreBtn'; b.type = 'button'; b.textContent = 'もっと見る';
+          box.appendChild(b);
+        }
+      }
+      if(!any) box.innerHTML = '<div class="empty">まだ投稿がありません</div>';
+    }
+
+    /* ---------- notifications ---------- */
+    function snsNotifText(it){
+      var name = it.charId ? (CHARS[it.charId] ? CHARS[it.charId].name : it.charId)
+                           : (snsProfileCache[it.actor] ? snsProfileCache[it.actor].display_name : 'ユーザー');
+      if(it.type === 'like') return name + 'さんがあなたのつぶやきにいいねしました';
+      if(it.type === 'reply') return name + 'さんがあなたのつぶやきにコメントしました：' + (it.body || '');
+      if(it.type === 'rt') return name + 'さんがあなたのつぶやきをリポストしました';
+      if(it.type === 'follow') return name + 'さんがあなたをフォローしました';
+      return name + 'さんからの通知';
+    }
+    function snsCollectNotifs(){
+      if(!sb || !snsUser) return Promise.resolve([]);
+      var seenAt = (snsProfile && snsProfile.notifications_seen_at) ? new Date(snsProfile.notifications_seen_at).getTime() : 0;
+      return sb.from('posts').select('id').eq('author_profile_id', snsUser.id).order('created_at', {ascending:false}).limit(200).then(function(r){
+        var ids = ((r && r.data) || []).map(function(x){ return x.id; });
+        var items = [], jobs = [];
+        if(ids.length){
+          jobs.push(Promise.resolve(sb.from('likes').select('post_id, user_id, created_at').in('post_id', ids).neq('user_id', snsUser.id).order('created_at', {ascending:false}).limit(40)).then(function(res){
+            ((res && res.data) || []).forEach(function(x){ items.push({type:'like', at:new Date(x.created_at).getTime(), actor:x.user_id}); });
+          }).catch(function(){}));
+          jobs.push(Promise.resolve(sb.from('comments').select('post_id, author_profile_id, character_id, body, created_at').in('post_id', ids).order('created_at', {ascending:false}).limit(40)).then(function(res){
+            ((res && res.data) || []).forEach(function(x){
+              if(x.author_profile_id === snsUser.id) return;
+              items.push({type:'reply', at:new Date(x.created_at).getTime(), actor:x.author_profile_id, charId:x.character_id, body:x.body});
+            });
+          }).catch(function(){}));
+          jobs.push(Promise.resolve(sb.from('reposts').select('post_id, user_id, created_at').in('post_id', ids).neq('user_id', snsUser.id).order('created_at', {ascending:false}).limit(40)).then(function(res){
+            ((res && res.data) || []).forEach(function(x){ items.push({type:'rt', at:new Date(x.created_at).getTime(), actor:x.user_id}); });
+          }).catch(function(){}));
+        }
+        jobs.push(Promise.resolve(sb.from('follows').select('follower_id, created_at').eq('followee_profile_id', snsUser.id).order('created_at', {ascending:false}).limit(40)).then(function(res){
+          ((res && res.data) || []).forEach(function(x){ items.push({type:'follow', at:new Date(x.created_at).getTime(), actor:x.follower_id}); });
+        }).catch(function(){}));
+        return Promise.all(jobs).then(function(){
+          var need = {};
+          items.forEach(function(i){ if(i.actor && !snsProfileCache[i.actor]) need[i.actor] = 1; });
+          var keys = Object.keys(need);
+          var pq = keys.length ? sb.from('profiles').select('id, display_name, avatar').in('id', keys) : Promise.resolve({data:[]});
+          return Promise.resolve(pq).then(function(pres){
+            ((pres && pres.data) || []).forEach(function(pr){ snsProfileCache[pr.id] = {display_name: pr.display_name, avatar: pr.avatar}; });
+            items.sort(function(a, b){ return b.at - a.at; });
+            items.forEach(function(i){ i.unread = i.at > seenAt; i.text = snsNotifText(i); });
+            return items;
+          }).catch(function(){ return items; });
+        });
+      }).catch(function(){ return []; });
+    }
+    function snsShowServerNotifs(){
+      snsCollectNotifs().then(function(items){
+        snsNotifItems = items;
+        $('#notifList').innerHTML = items.map(function(n){
+          var st = SNS_NOTIF_STYLE[n.type] || SNS_NOTIF_STYLE.follow;
+          return '<div class="notif' + (n.unread ? ' unread' : '') + '"><div class="n-ic" style="background:' + st.bg + '">' + ICONS[st.ic] + '</div><div style="flex:1">' + esc(n.text) + '<div style="color:var(--muted);font-size:12px;margin-top:2px" data-ts="' + n.at + '">' + relTime(n.at) + '</div></div></div>';
+        }).join('');
+        $('#notifEmpty').style.display = items.length ? 'none' : 'block';
+        unread = 0; updateBadges();
+        var nowIso = new Date().toISOString();
+        sb.from('profiles').update({notifications_seen_at: nowIso}).eq('id', snsUser.id).then(function(){
+          if(snsProfile) snsProfile.notifications_seen_at = nowIso;
+        }).catch(function(){});
+      });
+    }
+    function snsRefreshBadge(){
+      snsCollectNotifs().then(function(items){
+        snsNotifItems = items;
+        unread = items.filter(function(i){ return i.unread; }).length;
+        updateBadges();
+      });
+    }
+
+    /* ---------- auth / profile setup ---------- */
+    function snsAuthMsg(text, ok){ var m = $('#sns-auth-msg'); if(m){ m.textContent = text; m.className = 'sns-form-msg' + (text ? (ok ? ' ok' : ' err') : ''); } }
+    function snsOpenAuth(){ if(!sb){ toast('共有機能に接続できません'); return; } snsAuthMsg('', true); $('#snsAuthBg').classList.add('open'); }
+    function snsCreds(){ return {email: $('#sns-email').value.trim(), password: $('#sns-password').value}; }
+    function snsLogin(){
+      var c = snsCreds();
+      if(!c.email || !c.password){ snsAuthMsg('メールアドレスとパスワードを入力してください', false); return; }
+      snsAuthMsg('ログイン中…', true);
+      sb.auth.signInWithPassword({email:c.email, password:c.password}).then(function(res){
+        if(res.error){ snsAuthMsg('ログインできませんでした。入力を確認してください', false); return; }
+        snsCloseModals(); toast('ログインしました');
+      }).catch(function(){ snsAuthMsg('ログインに失敗しました', false); });
+    }
+    function snsSignup(){
+      var c = snsCreds();
+      if(!c.email || !c.password){ snsAuthMsg('メールアドレスとパスワードを入力してください', false); return; }
+      if(c.password.length < 6){ snsAuthMsg('パスワードは6文字以上にしてください', false); return; }
+      snsAuthMsg('登録中…', true);
+      sb.auth.signUp({email:c.email, password:c.password, options:{emailRedirectTo: APP_PUBLIC_URL}}).then(function(res){
+        if(res.error){ snsAuthMsg('登録できませんでした。入力を確認してください', false); return; }
+        if(res.data && res.data.session){ snsCloseModals(); toast('登録しました'); }
+        else snsAuthMsg('確認メールを送信しました。メール内のリンクから戻ってきてください', true);
+      }).catch(function(){ snsAuthMsg('登録に失敗しました', false); });
+    }
+    function snsLogout(){
+      if(!sb) return;
+      sb.auth.signOut().then(function(){ toast('ログアウトしました'); }).catch(function(){});
+    }
+    function snsLoadProfile(){
+      if(!sb || !snsUser){ snsProfile = null; return Promise.resolve(null); }
+      return sb.from('profiles').select('*').eq('id', snsUser.id).maybeSingle().then(function(res){
+        snsProfile = (res && res.data) ? res.data : null;
+        return snsProfile;
+      }).catch(function(){ snsProfile = null; return null; });
+    }
+    function snsOpenProfileSetup(){
+      if(!snsUser){ snsOpenAuth(); return; }
+      if(snsProfile){ $('#sns-dname').value = snsProfile.display_name || ''; snsSelAvatar = snsProfile.avatar || '🏯'; }
+      var grid = $('#sns-ava-grid'); grid.innerHTML = '';
+      SNS_AVATARS.forEach(function(a){
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = a; b.setAttribute('aria-label', 'アバター ' + a);
+        if(a === snsSelAvatar) b.classList.add('sel');
+        b.addEventListener('click', function(){
+          snsSelAvatar = a;
+          Array.prototype.forEach.call(grid.querySelectorAll('button'), function(x){ x.classList.toggle('sel', x.textContent === a); });
+        });
+        grid.appendChild(b);
+      });
+      var m = $('#sns-prof-msg'); if(m) m.textContent = '';
+      $('#snsProfBg').classList.add('open');
+    }
+    function snsSaveProfile(){
+      var name = $('#sns-dname').value.trim();
+      var m = $('#sns-prof-msg');
+      function err(t){ if(m){ m.textContent = t; m.className = 'sns-form-msg err'; } }
+      if(!snsUser){ err('先にログインしてください'); return; }
+      if(name.length < 1 || name.length > 30){ err('表示名は1〜30文字で入力してください'); return; }
+      if(snsHasNG(name)){ err('その表示名は使えません'); return; }
+      sb.from('profiles').upsert({id:snsUser.id, display_name:name, avatar:snsSelAvatar}).then(function(res){
+        if(res.error){ err('保存に失敗しました'); return; }
+        var keep = snsProfile || {};
+        snsProfile = {id:snsUser.id, display_name:name, avatar:snsSelAvatar, pinned_post_id: keep.pinned_post_id || null, notifications_seen_at: keep.notifications_seen_at || null};
+        snsProfileCache[snsUser.id] = {display_name:name, avatar:snsSelAvatar};
+        snsCloseModals();
+        snsRenderBar(); snsSyncChrome(); snsSyncMeCard();
+        toast('プロフィールを保存しました');
+        if(!window.__snsSharedActive) snsBootShared();
+        else if(currentView === 'profile' && snsProfKey === 'u:' + snsUser.id) snsOpenProfile(snsProfKey);
+        else snsRenderHomeList();
+      }).catch(function(){ err('保存に失敗しました'); });
+    }
+
+    /* ---------- session ---------- */
+    function snsLoadMySets(){
+      snsMyLikes = {}; snsMyReposts = {}; snsMyBookmarks = {}; snsFollowChars = {}; snsFollowUsers = {};
+      if(!sb || !snsUser) return Promise.resolve();
+      var uid = snsUser.id;
+      function job(q, fn){ return Promise.resolve(q).then(function(r){ ((r && r.data) || []).forEach(fn); }).catch(function(){}); }
+      return Promise.all([
+        job(sb.from('likes').select('post_id').eq('user_id', uid), function(x){ snsMyLikes[x.post_id] = 1; }),
+        job(sb.from('reposts').select('post_id').eq('user_id', uid), function(x){ snsMyReposts[x.post_id] = 1; }),
+        job(sb.from('bookmarks').select('post_id').eq('user_id', uid), function(x){ snsMyBookmarks[x.post_id] = 1; }),
+        job(sb.from('follows').select('followee_profile_id, followee_character_id').eq('follower_id', uid), function(x){
+          if(x.followee_character_id) snsFollowChars[x.followee_character_id] = 1;
+          if(x.followee_profile_id) snsFollowUsers[x.followee_profile_id] = 1;
+        })
+      ]).then(function(){
+        CHAR_IDS.forEach(function(id){ followed[id] = !!snsFollowChars[id]; });
+        renderPeople(); renderSuggest();
+      });
+    }
+    function snsBootShared(){
+      if(!sb || !snsUser) return Promise.resolve(false);
+      return snsLoadProfile().then(function(){ return snsLoadMySets(); }).then(function(){
+        var first = snsMakeList(feedTab === 'following' ? 'following' : 'home');
+        return snsLoadPage(first).then(function(ok){
+          if(ok){
+            snsList = first;
+            window.__snsSharedActive = true; snsMode = 'shared';
+            snsRenderBar(); snsSyncChrome(); snsSyncMeCard();
+            snsRenderHomeList();
+            snsRefreshBadge();
+          } else {
+            snsMode = 'solo';
+            snsRenderBar(); snsSyncChrome();
+          }
+          return ok;
+        });
+      });
+    }
+    function snsOnSession(session){
+      var uid = session && session.user ? session.user.id : null;
+      if(uid === snsSessionUid){ snsRenderBar(); return; }
+      snsSessionUid = uid;
+      snsUser = session ? session.user : null;
+      if(!snsUser){
+        snsProfile = null; snsMode = 'solo';
+        window.__snsSharedActive = false;
+        snsMyLikes = {}; snsMyReposts = {}; snsMyBookmarks = {}; snsFollowChars = {}; snsFollowUsers = {};
+        CHAR_IDS.forEach(function(id){ followed[id] = false; });
+        unread = 0; updateBadges();
+        var shEl = $('#sns-subhead'); if(shEl) shEl.hidden = true;
+        renderPeople(); renderSuggest();
+        if(currentView === 'profile') showView('home');
+        renderFeed();
+        snsRenderBar(); snsSyncChrome(); snsSyncMeCard();
+        return;
+      }
+      snsBootShared().then(function(){
+        if(!snsProfile) snsOpenProfileSetup();
+      });
+    }
+
+    /* ---------- global click delegation ---------- */
+    document.addEventListener('click', function(ev){
+      var t = ev.target;
+      if(!t || !t.closest) return;
+      var closeEl = t.closest('[data-sns-close]');
+      if(closeEl){ var bg = closeEl.closest('.modal-bg'); if(bg) bg.classList.remove('open'); return; }
+      var reasonBtn = t.closest('#sns-report-reasons [data-reason]');
+      if(reasonBtn){ snsSubmitReport(reasonBtn.getAttribute('data-reason')); return; }
+      var bmNav = t.closest('[data-sview="bookmarks"]');
+      if(bmNav){
+        if(!sb){ toast('共有機能は現在オフです'); return; }
+        if(!window.__snsSharedActive){ snsOpenAuth(); return; }
+        showView('home'); snsSetList('bookmarks'); window.scrollTo({top:0, behavior:'smooth'});
+        return;
+      }
+      if(!window.__snsSharedActive) return;
+      if(t.closest('#snsProfileBack')){ showView('home'); renderFeed(); return; }
+      if(t.closest('#snsEditProfileBtn')){ snsOpenProfileSetup(); return; }
+      var back = t.closest('[data-sns-back]');
+      if(back){ query = ''; var si = $('#searchInput'); if(si) si.value = ''; snsSetList(feedTab === 'following' ? 'following' : 'home'); return; }
+      if(t.closest('#meCard')){
+        if(snsProfile) snsOpenProfile('u:' + snsUser.id);
+        else snsOpenProfileSetup();
+        return;
+      }
+      var sf = t.closest('[data-sfollow]');
+      if(sf){ ev.stopPropagation(); snsToggleUserFollow(sf.getAttribute('data-sfollow').slice(2)); return; }
+      var tagEl = t.closest('[data-tag]');
+      if(tagEl){ ev.stopPropagation(); snsOpenTag(tagEl.getAttribute('data-tag')); return; }
+      var menEl = t.closest('[data-mention]');
+      if(menEl){ ev.stopPropagation(); snsOpenProfile(menEl.getAttribute('data-mention')); return; }
+      var profEl = t.closest('[data-sprof]');
+      if(profEl){ ev.stopPropagation(); snsOpenProfile(profEl.getAttribute('data-sprof')); return; }
+      if(t.closest('#snsMoreBtn')){ var mb = t.closest('#snsMoreBtn'); mb.disabled = true; mb.textContent = '読み込み中…'; snsLoadPage(snsList).then(function(){ snsRenderHomeList(); }); return; }
+      if(t.closest('#snsProfMoreBtn')){ var pb = t.closest('#snsProfMoreBtn'); pb.disabled = true; pb.textContent = '読み込み中…'; snsLoadPage(snsProfList).then(function(){ snsRenderProfilePosts(); }); return; }
+      var card = t.closest('[data-stid]');
+      if(!card) return;
+      var p = snsPostReg[card.getAttribute('data-stid')];
+      if(!p) return;
+      var actEl = t.closest('[data-sact]');
+      if(actEl){
+        ev.stopPropagation();
+        var act = actEl.getAttribute('data-sact');
+        if(act === 'like') snsToggleLike(p, card);
+        else if(act === 'rt') snsToggleRT(p, card);
+        else if(act === 'bm') snsToggleBM(p, card);
+        else if(act === 'reply') snsToggleThread(p, card);
+        else if(act === 'photo') snsOpenFullPhoto(p);
+        else if(act === 'menu') snsOpenActions(p);
+        else if(act === 'sendcomment') snsSendCommentFrom(p, card);
+        else if(act === 'needwrite'){ if(!snsUser) snsOpenAuth(); else snsOpenProfileSetup(); }
+        return;
+      }
+      if(t.closest('a')) return;
+      snsToggleThread(p, card);
+    });
+    /* char follow persistence (runs after the solo follow handler, which toggles `followed` first) */
+    document.addEventListener('click', function(ev){
+      var fb = ev.target && ev.target.closest ? ev.target.closest('[data-follow]') : null;
+      if(fb) snsPersistCharFollow(fb.getAttribute('data-follow'));
+    });
+    /* in shared mode, people/suggest lists open the SNS profile view instead of the solo modal */
+    document.addEventListener('click', function(ev){
+      if(!window.__snsSharedActive) return;
+      var t = ev.target;
+      if(!t || !t.closest) return;
+      var ch = t.closest('#peopleList [data-char], #followList [data-char], #followListMobile [data-char], aside [data-char]');
+      if(ch){ ev.stopPropagation(); ev.preventDefault(); snsOpenProfile('c:' + ch.getAttribute('data-char')); }
+    }, true);
+    /* compose interception: in shared mode the つぶやく button posts to the server instead of the solo sim */
+    document.addEventListener('click', function(ev){
+      if(!window.__snsSharedActive) return;
+      if(ev.target && ev.target.closest && ev.target.closest('#postBtn')){
+        ev.stopPropagation(); ev.preventDefault();
+        snsSubmitCompose();
+      }
+    }, true);
+
+    /* ---------- init ---------- */
+    function snsInit(){
+      if(!sb){ var bar = $('#sns-bar'); if(bar) bar.hidden = true; return; }
+      snsRenderBar();
+      /* photo attach row for the composer */
+      var footEl = $('.compose-foot');
+      if(footEl && !$('#snsPhotoRow')){
+        var row = document.createElement('div');
+        row.className = 'sns-photo-row'; row.id = 'snsPhotoRow';
+        row.innerHTML = '<label class="sns-photo-btn">' + ICONS.camera + '写真を追加<input id="snsPhotoInput" type="file" accept="image/*" hidden /></label>' +
+          '<img class="sns-photo-thumb" id="snsPhotoThumb" hidden alt="添付写真のプレビュー" />' +
+          '<span class="sns-photo-name" id="snsPhotoName"></span>' +
+          '<button class="sns-photo-clear" id="snsPhotoClear" type="button" hidden>削除</button>';
+        footEl.parentNode.insertBefore(row, footEl.nextSibling);
+        $('#snsPhotoInput').addEventListener('change', function(){
+          snsPhotoFile = this.files && this.files[0] ? this.files[0] : null;
+          var th = $('#snsPhotoThumb'), nm = $('#snsPhotoName'), cl = $('#snsPhotoClear');
+          if(snsPhotoFile){
+            th.src = URL.createObjectURL(snsPhotoFile); th.hidden = false;
+            nm.textContent = snsPhotoFile.name || '写真';
+            cl.hidden = false;
+            postBtn.disabled = false;
+          } else { th.hidden = true; nm.textContent = ''; cl.hidden = true; }
+        });
+        $('#snsPhotoClear').addEventListener('click', function(){ snsClearPhoto(); });
+      }
+      $('#sns-login').addEventListener('click', snsLogin);
+      $('#sns-signup').addEventListener('click', snsSignup);
+      $('#sns-password').addEventListener('keydown', function(e){ if(e.key === 'Enter') snsLogin(); });
+      $('#sns-prof-save').addEventListener('click', snsSaveProfile);
+      $('#sns-act-report').addEventListener('click', function(){ var p = snsActionPost; snsCloseModals(); if(p) snsOpenReport(p); });
+      $('#sns-act-delete').addEventListener('click', function(){ if(snsActionPost) snsDeletePost(snsActionPost); });
+      $('#sns-act-pin').addEventListener('click', function(){ if(snsActionPost) snsTogglePin(snsActionPost); });
+      ['snsAuthBg','snsProfBg','snsActBg','snsReportBg','snsFullBg'].forEach(function(id){
+        var bgEl = document.getElementById(id);
+        if(bgEl) bgEl.addEventListener('click', function(ev){ if(ev.target === this) this.classList.remove('open'); });
+      });
+      sb.auth.getSession().then(function(res){ snsOnSession(res && res.data ? res.data.session : null); }).catch(function(){});
+      sb.auth.onAuthStateChange(function(_ev, session){ snsOnSession(session); });
+    }
+    snsInit();
+    </script>
+  </body>
+</html>
